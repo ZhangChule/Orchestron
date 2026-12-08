@@ -1,13 +1,13 @@
-# ARPPL Git Development Guide
+# Orchestron Git Development Guide
 
 This file records the Git/GitHub workflow for this project so future work can continue even without prior chat context.
 
 ## Repository
 
-- Local path: `D:\PhD\ARPPL_code`
+- Original checkout: `D:\PhD\ARPPL_code`
 - GitHub owner: `ZhangChule`
-- GitHub repository: `ARPPL`
-- Remote URL: `https://github.com/ZhangChule/ARPPL.git`
+- GitHub repository: `Orchestron`
+- Remote URL: `https://github.com/ZhangChule/Orchestron.git`
 - Local author name: `ZhangChule`
 - Local author email: `zhangchule_2002@163.com`
 
@@ -17,7 +17,7 @@ Recorded on 2026-05-08. The local directory contains `.git`, the active branch i
 8b85cd3 chore: initialize ARPPL project repository
 ```
 
-The current Codex terminal cannot find the `git` executable, but the user's IDE terminal can run Git. The initial push to GitHub failed because the machine could not connect to `github.com:443`.
+During the initial setup, Git was available in the IDE terminal. The initial push to GitHub failed because the machine could not connect to `github.com:443`.
 
 ## First Setup On A New Machine
 
@@ -42,13 +42,13 @@ If `git` is not available, install Git for Windows or add the Git installation d
 This project should use the following remote repository:
 
 ```powershell
-git remote add origin https://github.com/ZhangChule/ARPPL.git
+git remote add origin https://github.com/ZhangChule/Orchestron.git
 ```
 
 If `origin` already exists but points to the wrong URL:
 
 ```powershell
-git remote set-url origin https://github.com/ZhangChule/ARPPL.git
+git remote set-url origin https://github.com/ZhangChule/Orchestron.git
 ```
 
 Verify:
@@ -197,7 +197,7 @@ the local commit is usually safe; only the network push failed. Try:
 
 ```powershell
 git remote -v
-git ls-remote https://github.com/ZhangChule/ARPPL.git
+git ls-remote https://github.com/ZhangChule/Orchestron.git
 git push -u origin main
 ```
 
@@ -220,7 +220,7 @@ git config --global --unset https.proxy
 Alternative: use SSH after adding an SSH key to GitHub:
 
 ```powershell
-git remote set-url origin git@github.com:ZhangChule/ARPPL.git
+git remote set-url origin git@github.com:ZhangChule/Orchestron.git
 git push -u origin main
 ```
 

@@ -58,11 +58,11 @@ docker compose version
 ### 2. 克隆项目
 
 ```powershell
-git clone https://github.com/ZhangChule/ARPPL.git
-cd ARPPL
+git clone https://github.com/ZhangChule/Orchestron.git
+cd Orchestron
 ```
 
-如果仓库目录名不是 `ARPPL`，进入实际克隆出的目录即可。
+如需复现清理后的工作流基线，克隆后切换到 `feat/orchestron-functionblock-workflow` 分支。
 
 ### 3. 启动公共工作流平台
 
