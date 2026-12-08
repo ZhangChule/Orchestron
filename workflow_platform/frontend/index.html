@@ -1,131 +1,341 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Workflow Platform</title>
+    <title>工艺调试</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=workflow-platform-industrial-workbench-v22" />
   </head>
   <body>
+    <svg class="workbench-icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="workbench-icon-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 5 11 7-11 7V5Z"></path>
+      </symbol>
+      <symbol id="workbench-icon-run-selected" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 5 10 7-10 7V5Z"></path><path d="M19 5v14"></path>
+      </symbol>
+      <symbol id="workbench-icon-artifacts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m4 7 8-4 8 4v10l-8 4-8-4V7Z"></path><path d="m4 7 8 4 8-4M12 11v10"></path>
+      </symbol>
+      <symbol id="workbench-icon-logic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5" cy="12" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="18" cy="18" r="2"></circle><path d="M7 12h4c3 0 3-6 5-6M7 12h4c3 0 3 6 5 6"></path>
+      </symbol>
+      <symbol id="workbench-icon-virtual" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m6 15 3-3 3 2 4-5 2 3"></path>
+      </symbol>
+      <symbol id="workbench-icon-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12M8 7l4-4 4 4M5 15v5h14v-5"></path>
+      </symbol>
+      <symbol id="workbench-icon-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21V9M8 17l4 4 4-4M5 9V4h14v5"></path>
+      </symbol>
+      <symbol id="workbench-icon-arrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 9l5-5M20 9l-5-5M4 15l5 5M20 15l-5 5"></path>
+      </symbol>
+      <symbol id="workbench-icon-fit-view" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"></path>
+      </symbol>
+      <symbol id="workbench-icon-zoom-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.5" cy="10.5" r="5.5"></circle><path d="M15 15l4 4M8 10.5h5"></path>
+      </symbol>
+      <symbol id="workbench-icon-zoom-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.5" cy="10.5" r="5.5"></circle><path d="M15 15l4 4M8 10.5h5M10.5 8v5"></path>
+      </symbol>
+      <symbol id="workbench-icon-endpoint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="12" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="18" cy="18" r="2"></circle><path d="M8 12h3c2 0 2-6 5-6M8 12h3c2 0 2 6 5 6"></path>
+      </symbol>
+      <symbol id="workbench-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12 4.5 4.5L19 7"></path>
+      </symbol>
+      <symbol id="workbench-icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"></path>
+      </symbol>
+      <symbol id="workbench-icon-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"></path>
+      </symbol>
+      <symbol id="workbench-icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"></path>
+      </symbol>
+      <symbol id="workbench-icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 6 6 6-6 6"></path>
+      </symbol>
+    </svg>
     <main class="platform-shell">
-      <header class="topbar">
-        <div class="brand-block">
-          <span data-i18n="topbar.label">Public Workflow Platform</span>
-          <h1 data-i18n="topbar.title">Process Graph Canvas</h1>
-        </div>
-
-        <div class="topbar-actions">
-          <label class="language-control" for="languageSelect">
-            <span data-i18n="language.label">Language</span>
-            <select id="languageSelect">
-              <option value="zh">中文</option>
-              <option value="en">English</option>
-            </select>
-          </label>
-
-          <label class="endpoint-control" for="apiBase">
-            <span data-i18n="endpoint.label">API Base</span>
-            <input id="apiBase" value="http://localhost/api/process-a" />
-          </label>
-
-          <button id="loadManifest" type="button" data-i18n="actions.load">Load Process</button>
+      <header class="topbar" data-region="titlebar">
+        <div class="workbench-identity">
+          <h1 class="workbench-product-title" data-i18n="topbar.title">Process Tuning</h1>
+          <span class="workbench-product-context" data-i18n="topbar.context">Workflow Orchestration</span>
         </div>
       </header>
 
-      <section class="workspace">
-        <aside class="palette">
-          <div class="panel-title">
-            <span data-i18n="catalog.label">Catalog</span>
-            <strong data-i18n="catalog.title">Process Apps</strong>
+      <section id="workflowWorkbench" class="workspace" data-workbench="orchestron">
+        <aside class="palette" id="nodeLibrary" data-workbench-region="left" data-workbench-widget="nodes" tabindex="-1" aria-label="workflow node library" data-i18n-aria-label="nodes.libraryAria">
+          <div class="workbench-region-heading">
+            <strong class="workbench-region-title" data-i18n="nodes.title">Node Library</strong>
           </div>
-          <div id="processCatalog" class="process-list"></div>
+
+          <div class="node-library">
+            <section class="node-section" data-node-section="process">
+              <div class="section-title">
+                <span data-i18n="nodes.processLabel">Process Nodes</span>
+              </div>
+              <div id="processCatalog" class="catalog-list"></div>
+            </section>
+
+            <section class="node-section" data-node-section="logic">
+              <div class="section-title">
+                <span data-i18n="nodes.logicLabel">Logic Nodes</span>
+              </div>
+              <div id="logicCatalog" class="catalog-list"></div>
+            </section>
+
+            <section class="node-section" data-node-section="virtual">
+              <div class="section-title">
+                <span data-i18n="nodes.virtualLabel">Virtual Nodes</span>
+              </div>
+              <div id="virtualCatalog" class="catalog-list"></div>
+            </section>
+
+            <p id="nodeLibraryDragHint" class="node-library-hint" data-i18n="nodes.libraryDragHint">拖拽到画布创建节点；配置、结果与工艺 I/O 在 Bottom Inspector 查看。</p>
+
+            <details id="examplesDevTools" class="dev-tools">
+              <summary data-i18n="nodes.examplesLabel">Examples / Dev Tools</summary>
+              <div class="node-action-grid">
+                <button id="loadClosedLoopDemo" class="secondary" type="button" data-i18n="actions.loadClosedLoopDemo">Load Closed-loop Demo</button>
+                <button id="loadTriDexelExportDemo" class="secondary" type="button" data-i18n="actions.loadTriDexelExportDemo">Load TriDexel Demo</button>
+              </div>
+            </details>
+          </div>
         </aside>
 
-        <section class="canvas-panel">
+        <div id="leftCanvasSplitter" class="workbench-splitter workbench-splitter-vertical" data-layout-splitter="left-canvas" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="160" aria-valuemax="420" aria-valuenow="232" aria-controls="nodeLibrary graphCanvas" aria-label="Resize node library" data-i18n-aria-label="workbench.splitterLeft"></div>
+
+        <section class="canvas-panel" data-workbench-region="canvas" data-workbench-widget="workflow-canvas" data-region="main-editor">
           <div class="graph-toolbar">
-            <div>
-              <span data-i18n="canvas.label">Canvas</span>
-              <strong id="graphStatus" data-i18n="status.ready">Ready</strong>
+            <div class="workbench-region-heading">
+              <strong id="editorSurfaceLabel" class="workbench-region-title" data-i18n="canvas.label">Workflow Canvas</strong>
+              <span id="graphStatus" class="workbench-region-status" data-i18n="status.ready">Ready</span>
             </div>
-            <div class="toolbar-actions">
-              <select id="logicNodeKind" class="toolbar-select" aria-label="Logic node type">
-                <option value="condition">condition</option>
-                <option value="stop">stop / convergence</option>
-                <option value="parameter-update">parameter-update</option>
-                <option value="human-review">human-review</option>
-              </select>
-              <button id="addLogicNode" class="secondary" type="button" data-i18n="actions.addLogic">Add Logic Node</button>
-              <button id="addVirtualNode" class="secondary" type="button" data-i18n="actions.addVirtual">Add Virtual Node</button>
-              <button id="loadClosedLoopDemo" class="secondary" type="button" data-i18n="actions.loadClosedLoopDemo">Load Closed-loop Demo</button>
-              <button id="loadTriDexelExportDemo" class="secondary" type="button" data-i18n="actions.loadTriDexelExportDemo">Load TriDexel Demo</button>
-              <button id="exportRunSnapshot" class="secondary" type="button" data-i18n="actions.exportSnapshot">Export Snapshot</button>
-              <button id="importRunSnapshot" class="secondary" type="button" data-i18n="actions.importSnapshot">Import Snapshot</button>
-              <input id="snapshotImportFile" class="hidden-file-input" type="file" accept="application/json,.json">
-              <button id="clearLinks" class="secondary" type="button" data-i18n="actions.clearLinks">Clear Links</button>
-              <button id="resetLayout" class="secondary" type="button" data-i18n="actions.resetLayout">Reset Layout</button>
-              <button id="openNodeConfig" class="secondary" type="button" data-i18n="actions.configure">Configure Node</button>
-              <button id="openStandalone" class="secondary" type="button" data-i18n="actions.openApp">Open App</button>
-              <button id="runFromSelected" class="secondary" type="button" data-i18n="actions.runFromSelected">Run From Selected</button>
-              <button id="runWorkflow" type="button" data-i18n="actions.run">Run Workflow</button>
+            <div class="graph-toolbar-actions">
+              <button id="returnToCanvas" class="canvas-chrome-button" type="button" hidden aria-controls="editorSurface" aria-label="返回画布" data-i18n-aria-label="actions.returnToCanvas" title="返回画布" data-i18n-title="actions.returnToCanvas">
+                <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-chevron-left"></use></svg>
+              </button>
+              <nav id="workbenchCommandBar" class="workbench-command-bar" data-region="canvas-command-bar" data-workbench-region="commands" aria-label="工作台命令" data-i18n-aria-label="workbench.commandsAria">
+                <button id="exportRunSnapshot" class="secondary command-button" type="button" data-workbench-command="exportSnapshot" data-icon-name="export" aria-label="导出运行快照" data-i18n-aria-label="commands.exportSnapshotAria" title="导出运行快照" data-i18n-title="commands.exportSnapshotTooltip">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-export"></use></svg>
+                </button>
+                <button id="importRunSnapshot" class="secondary command-button" type="button" data-workbench-command="importSnapshot" data-icon-name="import" aria-label="导入运行快照" data-i18n-aria-label="commands.importSnapshotAria" title="导入运行快照" data-i18n-title="commands.importSnapshotTooltip">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-import"></use></svg>
+                </button>
+                <input id="snapshotImportFile" class="hidden-file-input" type="file" accept="application/json,.json">
+                <button id="resetLayout" class="secondary command-button" type="button" data-workbench-command="arrangeCanvas" data-icon-name="arrange" aria-label="整理画布" data-i18n-aria-label="commands.arrangeCanvasAria" title="整理画布" data-i18n-title="commands.arrangeCanvasTooltip">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-arrange"></use></svg>
+                </button>
+                <button id="runFromSelected" class="secondary command-button" type="button" data-workbench-command="runFromSelected" data-icon-name="run-selected" aria-label="从所选节点运行" data-i18n-aria-label="commands.runFromSelectedAria" title="从所选节点运行" data-i18n-title="commands.runFromSelectedTooltip">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-run-selected"></use></svg>
+                </button>
+                <button id="runWorkflow" class="command-button primary-command" type="button" data-workbench-command="runWorkflow" data-icon-name="run" aria-label="运行工作流" data-i18n-aria-label="commands.runWorkflowAria" title="运行工作流" data-i18n-title="commands.runWorkflowTooltip">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-run"></use></svg>
+                </button>
+              </nav>
+              <span id="canvasToolbarDivider" class="toolbar-divider" aria-hidden="true"></span>
+              <div id="canvasViewportControls" class="canvas-viewport-controls" role="toolbar" aria-controls="graphCanvas" aria-label="画布视口控制" data-i18n-aria-label="canvas.viewportAria">
+                <button id="canvasFitView" class="canvas-chrome-button" type="button" aria-label="适应视图" data-i18n-aria-label="canvas.fitView" title="适应视图" data-i18n-title="canvas.fitView">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-fit-view"></use></svg>
+                </button>
+                <button id="canvasZoomOut" class="canvas-chrome-button" type="button" aria-label="缩小画布" data-i18n-aria-label="canvas.zoomOutAria" title="缩小画布" data-i18n-title="canvas.zoomOutAria">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-zoom-out"></use></svg>
+                </button>
+                <output id="canvasZoomLevel" class="canvas-zoom-level" aria-live="polite" aria-label="当前画布缩放倍率" data-i18n-aria-label="canvas.zoomLevelAria">100%</output>
+                <button id="canvasZoomIn" class="canvas-chrome-button" type="button" aria-label="放大画布" data-i18n-aria-label="canvas.zoomInAria" title="放大画布" data-i18n-title="canvas.zoomInAria">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-zoom-in"></use></svg>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div id="graphCanvas" class="graph-canvas" aria-label="workflow canvas"></div>
+          <div id="editorSurface" class="editor-surface">
+            <div id="graphCanvas" class="graph-canvas" aria-label="workflow canvas" data-i18n-aria-label="canvas.aria"></div>
+            <section id="vmErrorResultsEditor" class="vm-results-editor" hidden aria-label="误差结果表" data-i18n-aria-label="results.editorAria"></section>
+          </div>
+          <div id="canvasBottomSplitter" class="workbench-splitter workbench-splitter-horizontal" data-layout-splitter="canvas-bottom" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="150" aria-valuemax="620" aria-valuenow="280" aria-controls="bottomPanel" aria-label="Resize debug output" data-i18n-aria-label="workbench.splitterBottom"></div>
+          <section id="bottomPanel" class="bottom-panel" data-workbench-region="bottom" data-workbench-widget="bottom-panel" data-region="bottom-panel" aria-label="workflow debug output" data-i18n-aria-label="bottom.aria">
+            <header>
+              <div class="workbench-region-heading">
+                <strong class="workbench-region-title" data-i18n="bottom.title">Workflow Details</strong>
+              </div>
+              <div class="bottom-panel-actions">
+                <div class="bottom-tabs" role="tablist" aria-label="workflow output tabs" data-i18n-aria-label="bottom.tabsAria">
+                  <button id="bottomTabEventLog" class="bottom-tab active" type="button" role="tab" aria-selected="true" aria-controls="bottomPanelEventLog" data-bottom-tab="event-log" data-i18n="runtime.eventLog">Event Log</button>
+                  <button id="bottomTabDataflow" class="bottom-tab" type="button" role="tab" aria-selected="false" aria-controls="bottomPanelDataflow" data-bottom-tab="dataflow-state" data-i18n="bottom.dataflowState">Dataflow State</button>
+                  <button id="bottomTabUnityDiagnostics" class="bottom-tab" type="button" role="tab" aria-selected="false" aria-controls="bottomPanelUnityDiagnostics" data-bottom-tab="unity-diagnostics" data-i18n="bottom.unityDiagnostics">Unity Diagnostics</button>
+                  <button id="bottomTabInspector" class="bottom-tab" type="button" role="tab" aria-selected="false" aria-controls="bottomPanelInspector" data-bottom-tab="inspector" data-i18n="inspector.label">Inspector</button>
+                </div>
+                <button id="toggleBottomPanel" class="secondary bottom-toggle workbench-icon-button" type="button" aria-controls="bottomPanel" aria-expanded="true" aria-label="折叠底部面板" data-i18n-aria-label="bottom.collapsePanel" title="折叠底部面板" data-i18n-title="bottom.collapsePanel">
+                  <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-chevron-down"></use></svg>
+                </button>
+              </div>
+            </header>
+            <div class="bottom-panel-body">
+              <section id="bottomPanelEventLog" class="bottom-tab-panel active" role="tabpanel" tabindex="0" aria-labelledby="bottomTabEventLog" data-bottom-panel="event-log" data-workbench-widget="event-log">
+                <div class="panel-title compact-title">
+                  <span data-i18n="bottom.eventLogSummary">Recent events</span>
+                  <strong id="eventLogCount" class="bottom-panel-summary-value">0 events</strong>
+                </div>
+                <ol id="eventLogList" class="event-log-list" aria-label="execution event log" data-i18n-aria-label="bottom.eventLogAria"></ol>
+              </section>
+              <section id="bottomPanelDataflow" class="bottom-tab-panel" role="tabpanel" tabindex="0" aria-labelledby="bottomTabDataflow" data-bottom-panel="dataflow-state" data-workbench-widget="dataflow-state">
+                <div class="panel-title compact-title">
+                  <span data-i18n="bottom.dataflowSummary">Stored state overview</span>
+                  <strong id="dataflowStateSummary" class="bottom-panel-summary-value">0 records</strong>
+                </div>
+                <div id="dataflowStateContent" class="state-summary-grid" aria-label="workflow dataflow state summary" data-i18n-aria-label="bottom.dataflowAria"></div>
+              </section>
+              <section id="bottomPanelUnityDiagnostics" class="bottom-tab-panel" role="tabpanel" tabindex="0" aria-labelledby="bottomTabUnityDiagnostics" data-bottom-panel="unity-diagnostics" data-workbench-widget="unity-diagnostics">
+                <div class="panel-title compact-title">
+                  <span data-i18n="bottom.unityRuntimeSummary">Runtime summary</span>
+                  <strong id="unityDiagnosticsSummary" class="bottom-panel-summary-value">No errors or warnings</strong>
+                </div>
+                <div id="unityDiagnosticsContent" class="state-summary-grid" aria-label="Unity preview diagnostics summary" data-i18n-aria-label="bottom.unityDiagnosticsAria"></div>
+                <details class="virtual-control-help unity-diagnostics-control-help">
+                  <summary data-i18n="virtual.controlHelpTitle">Preview control notes</summary>
+                  <p data-i18n="virtual.controlHelp">Select a Virtual Machining node, then execute the preview process. The available Unity bridge performs scene input and machining; the current build cannot confirm scene import, while the machining-completed callback confirms a result. Maintenance actions load, reload, or reset the runtime.</p>
+                </details>
+                <details class="unity-diagnostics-log">
+                  <summary data-i18n="diagnostics.runtimeLog">Unity raw log and compatibility details</summary>
+                  <ol id="virtualMachiningLog" class="virtual-log" aria-label="virtual machining log" data-i18n-aria-label="virtual.logAria"></ol>
+                </details>
+              </section>
+              <section id="bottomPanelInspector" class="bottom-tab-panel" role="tabpanel" tabindex="0" aria-labelledby="bottomTabInspector" data-bottom-panel="inspector" data-workbench-widget="inspector">
+                <div class="panel-title compact-title">
+                  <span data-i18n="bottom.inspectorSummary">Selected object</span>
+                  <strong id="inspectorTitle">Inspector</strong>
+                </div>
+                <div id="inspectorContent" class="inspector-content"></div>
+              </section>
+            </div>
+          </section>
         </section>
 
-        <aside class="right-rail">
-          <section id="virtualDock" class="virtual-dock" aria-label="virtual machining dock">
+        <div id="canvasRightSplitter" class="workbench-splitter workbench-splitter-vertical" data-layout-splitter="canvas-right" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="360" aria-valuemax="900" aria-valuenow="400" aria-controls="graphCanvas virtualDock" aria-label="Resize virtual machining panel" data-i18n-aria-label="workbench.splitterRight"></div>
+
+        <aside class="right-rail" id="rightRail" data-workbench-region="right" data-region="unity-sidebar">
+          <button id="toggleUnityRail" class="secondary unity-rail-toggle workbench-icon-button" type="button" aria-controls="virtualDock" aria-expanded="true" aria-label="折叠 Unity 面板" data-i18n-aria-label="unity.rail.collapse" title="折叠 Unity 面板" data-i18n-title="unity.rail.collapse">
+            <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-chevron-right"></use></svg>
+          </button>
+          <section id="virtualDock" class="virtual-dock" data-workbench-widget="unity-machining" aria-label="virtual machining dock" data-i18n-aria-label="virtual.dockAria">
             <header>
-              <div>
-                <span data-i18n="virtual.label">Virtual Machining</span>
-                <strong data-i18n="virtual.dockTitle">Unity Machining Scene</strong>
+              <div class="virtual-heading">
+                <strong class="workbench-region-title virtual-module-label" data-i18n="virtual.label">Virtual Machining</strong>
+                <span class="virtual-scene-title" data-i18n="virtual.dockTitle">Unity Machining Scene</span>
+                <details id="virtualDockContext" class="virtual-dock-context" aria-label="selected virtual machining context" data-i18n-aria-label="virtual.contextAria">
+                 <summary>
+                   <span class="virtual-context-label" data-i18n="virtual.hud.operatorContext">Current VM</span>
+                   <strong class="virtual-context-name" id="virtualDockContextSummary" data-i18n="virtual.hud.contextSummaryIdle">No VM selected</strong>
+                 </summary>
+                 <div class="virtual-dock-evidence">
+                   <div class="virtual-evidence-item">
+                     <span class="virtual-evidence-label" data-i18n="virtual.hud.session">Session</span>
+                     <span id="virtualDockSession" class="virtual-evidence-value">--</span>
+                   </div>
+                   <div class="virtual-evidence-item">
+                     <span class="virtual-evidence-label" data-i18n="virtual.hud.resultVersion">Result version</span>
+                     <span id="virtualDockResult" class="virtual-evidence-value">--</span>
+                   </div>
+                   <div class="virtual-evidence-item">
+                     <span class="virtual-evidence-label" data-i18n="virtual.hud.inputArtifact">Input artifact</span>
+                     <span id="virtualDockInputArtifact" class="virtual-evidence-value">--</span>
+                   </div>
+                   <div class="virtual-evidence-item">
+                     <span class="virtual-evidence-label" data-i18n="virtual.hud.outputArtifact">Output artifact</span>
+                     <span id="virtualDockArtifact" class="virtual-evidence-value">--</span>
+                   </div>
+                 </div>
+                </details>
               </div>
-              <div class="virtual-actions">
-                <button id="loadVirtualMachining" type="button" data-i18n="actions.loadVirtual">Load Unity</button>
-                <button id="prepareVirtualScene" class="secondary" type="button" data-i18n="actions.prepareScene">Prepare Scene</button>
-                <button id="applyVirtualErrorCloud" class="secondary" type="button" data-i18n="actions.applyErrorCloud">Apply Error Cloud</button>
-                <button id="startVirtualCutting" type="button" data-i18n="actions.startCutting">Start Cutting</button>
-                <button id="reloadVirtualRuntime" class="secondary" type="button" data-i18n="actions.reloadUnityRuntime">Reload Runtime</button>
-                <button id="resetVirtualScene" class="secondary" type="button" data-i18n="actions.resetScene">Reset Scene</button>
-                <button id="importTriDexelArtifact" class="secondary" type="button" data-i18n="actions.importTriDexel">Import TriDexel</button>
-                <button id="exportTriDexelImage" class="secondary" type="button" data-i18n="actions.exportTriDexel">Export TriDexel</button>
-                <input id="triDexelArtifactImportFile" class="hidden-file-input" type="file" accept="application/json,.json">
+              <div class="virtual-actions virtual-actions-compact">
+                <div class="virtual-control-group">
+                  <span class="virtual-section-title" data-i18n="virtual.sceneControls">Preview operation</span>
+                  <div class="technical-preview-shortcut-row">
+                    <button id="runTechnicalPreviewShortcut" class="technical-preview-shortcut" type="button" data-icon-name="preview-process">
+                      <span class="command-icon" aria-hidden="true"><svg class="workbench-icon" viewBox="0 0 24 24"><use href="#workbench-icon-run"></use></svg></span>
+                      <span data-i18n="actions.technicalPreviewShortcut">Execute preview process</span>
+                    </button>
+                    <span id="technicalPreviewShortcutStatus" class="technical-preview-shortcut-status" role="status" aria-live="polite" data-i18n="virtual.technicalPreviewIdle">Select a VM with an available prediction to execute the preview process.</span>
+                  </div>
+                </div>
+                <div class="virtual-advanced-controls">
+                  <details class="virtual-advanced-disclosure" data-virtual-manual-controls>
+                    <summary data-i18n="virtual.manualSceneControls">Maintenance and compatibility</summary>
+                    <div class="virtual-button-row">
+                      <button id="loadVirtualMachining" class="secondary" type="button" data-i18n="actions.loadVirtual">Load Unity</button>
+                      <button id="reloadVirtualRuntime" class="secondary" type="button" data-i18n="actions.reloadUnityRuntime">Reload Runtime</button>
+                      <button id="resetVirtualScene" class="secondary" type="button" data-i18n="actions.resetScene">Reset Scene</button>
+                    </div>
+                  </details>
+                  <details class="virtual-advanced-disclosure" data-virtual-geometry-controls>
+                    <summary data-i18n="virtual.artifactControls">Geometry Data</summary>
+                    <div class="virtual-button-row">
+                      <button id="importTriDexelArtifact" class="secondary" type="button" data-i18n="actions.importTriDexel">Import TriDexel</button>
+                      <button id="exportTriDexelImage" class="secondary" type="button" data-i18n="actions.exportTriDexel">Export captured TriDexel</button>
+                      <input id="triDexelArtifactImportFile" class="hidden-file-input" type="file" accept="application/json,.json">
+                    </div>
+                  </details>
+                </div>
               </div>
             </header>
             <div class="virtual-content">
-              <p class="virtual-control-help" data-i18n="virtual.controlHelp">Select a Virtual Machining node. Prepare Scene loads its geometry, Apply Error Cloud shows its design-surface error field, and Start Cutting runs material removal. Reload Runtime after repeated Unity runtime warnings.</p>
+              <details id="virtualOperatorSteps" class="virtual-operator-steps" open>
+                <summary id="virtualOperatorStepsSummary" class="virtual-section-title" data-i18n="virtual.operatorEvidence">Operation evidence</summary>
+                <ol id="virtualOperatorStepList" class="virtual-operator-step-list" aria-label="industrial operation evidence" data-i18n-aria-label="virtual.operatorEvidenceAria"></ol>
+              </details>
               <div class="virtual-canvas-wrap">
                 <canvas id="virtualMachiningCanvas" tabindex="-1"></canvas>
                 <div class="virtual-status">
-                  <progress id="virtualMachiningProgress" max="1" value="0"></progress>
+                  <progress id="virtualMachiningProgress" max="1" value="0" hidden aria-label="Unity 运行时加载进度" data-i18n-aria-label="virtual.runtimeLoadingProgress"></progress>
                   <span id="virtualMachiningStatus" data-i18n="virtual.statusIdle">Unity not loaded</span>
                 </div>
               </div>
-              <ol id="virtualMachiningLog" class="virtual-log" aria-label="virtual machining log"></ol>
             </div>
-          </section>
-
-          <section class="runtime-panel">
-            <div class="panel-title">
-              <span data-i18n="runtime.label">Run Snapshot</span>
-              <strong id="eventLogCount">0 events</strong>
-            </div>
-            <details open>
-              <summary data-i18n="runtime.eventLog">Event Log</summary>
-              <ol id="eventLogList" class="event-log-list" aria-label="execution event log"></ol>
-            </details>
-          </section>
-
-          <section class="inspector">
-            <div class="panel-title">
-              <span data-i18n="inspector.label">Inspector</span>
-              <strong id="inspectorTitle">ARPPL</strong>
-            </div>
-            <div id="inspectorContent" class="inspector-content"></div>
           </section>
         </aside>
       </section>
+      <footer id="workbenchStatusBar" class="workbench-status-bar" data-region="status-bar">
+        <span id="workbenchStatus" aria-live="polite" aria-atomic="true"></span>
+        <div class="workbench-status-settings">
+          <details id="statusLanguageControl" class="status-language-control">
+            <summary aria-controls="statusLanguageMenu">
+              <span class="status-setting-label" data-i18n="language.label">Language</span>
+              <span id="statusLanguageValue" class="status-language-value">中文</span>
+              <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-chevron-down"></use></svg>
+            </summary>
+            <div id="statusLanguageMenu" class="status-language-menu">
+              <button class="status-language-option" type="button" data-language-option="zh" aria-current="true">
+                <svg class="workbench-icon status-language-option-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-check"></use></svg>
+                <span>中文</span>
+              </button>
+              <button class="status-language-option" type="button" data-language-option="en" aria-current="false">
+                <svg class="workbench-icon status-language-option-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-check"></use></svg>
+                <span>English</span>
+              </button>
+            </div>
+          </details>
+          <details id="statusEndpointControl" class="status-endpoint-control">
+            <summary>
+              <svg class="workbench-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#workbench-icon-endpoint"></use></svg>
+              <span data-i18n="status.currentNodeEndpoint">Current node endpoint</span>
+            </summary>
+            <div class="status-endpoint-popover">
+              <label class="endpoint-control" for="apiBase">
+                <span data-i18n="endpoint.label">API Base</span>
+                <input id="apiBase" value="http://localhost/api/process-a" />
+              </label>
+              <button id="loadManifest" type="button" data-i18n="actions.load">Load Process</button>
+            </div>
+          </details>
+        </div>
+      </footer>
     </main>
 
     <dialog id="nodeDialog" class="node-dialog">
@@ -148,10 +358,14 @@
 
     <menu id="nodeMenu" class="node-menu">
       <button id="menuConfigure" type="button" data-i18n="actions.configure">Configure Node</button>
-      <button id="menuRun" type="button" data-i18n="actions.run">Run Workflow</button>
+      <button id="menuRun" type="button" data-i18n="actions.runFromNode">Run From This Node</button>
       <button id="menuOpenApp" type="button" data-i18n="actions.openApp">Open App</button>
-      <button id="menuClearLinks" type="button" data-i18n="actions.clearLinks">Clear Links</button>
+      <button id="menuPreviewCutting" type="button" data-i18n="actions.previewCutting">Preview Cutting</button>
       <button id="menuDeleteNode" type="button" data-i18n="actions.deleteNode">Delete Node</button>
+    </menu>
+
+    <menu id="edgeMenu" class="node-menu edge-menu">
+      <button id="menuDeleteLink" type="button" data-i18n="actions.deleteLink">Delete Link</button>
     </menu>
 
     <script type="importmap">
@@ -184,7 +398,6 @@
         window.workflowShowBootstrapError(event.reason?.message || event.reason)
       })
     </script>
-    <script type="module" src="./app.js?v=workflow-tridexel-geometry-dataflow-v21" onerror="window.workflowShowBootstrapError && window.workflowShowBootstrapError('Workflow app module failed to load. Check DevTools Network for the failed module request.')"></script>
+    <script type="module" src="./app.js?v=workflow-platform-ia-ui-redesign-v36" onerror="window.workflowShowBootstrapError && window.workflowShowBootstrapError('Workflow app module failed to load. Check DevTools Network for the failed module request.')"></script>
   </body>
 </html>
-

@@ -59,6 +59,6 @@ def coordinate_from_matrix_index(
     _ = i_count, radial_depth
     x = - ( workpiece.length * index.k / (k_count - 1) if k_count > 1 else workpiece.length * 0.5 )
     wall_height = workpiece.height - workpiece.base_height
-    z = wall_height * (1 - index.j / (j_count - 1)) if j_count > 1 else wall_height
+    z = wall_height * (1 - index.j / j_count ) if j_count > 1 else wall_height
     y = -57 - (6 - workpiece.thickness)
     return x, y, z

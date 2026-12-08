@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1120" viewBox="0 0 1920 1120">
+  <style>
+    .t { font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif; fill: #1c2d3c; }
+    .tiny { font-family: 'Microsoft YaHei', sans-serif; font-size: 13px; fill: #718396; }
+    .small { font-family: 'Microsoft YaHei', sans-serif; font-size: 15px; fill: #5f7387; }
+    .label { font-family: 'Microsoft YaHei', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; fill: #2b78a8; }
+    .title { font-family: 'Microsoft YaHei', sans-serif; font-size: 19px; font-weight: 700; fill: #17293a; }
+    .node-title { font-family: 'Microsoft YaHei', sans-serif; font-size: 16px; font-weight: 700; fill: #263b4d; }
+    .node-meta { font-family: Consolas, monospace; font-size: 11px; fill: #8395a7; }
+    .dark { font-family: 'Microsoft YaHei', sans-serif; fill: #e8f2fd; }
+    .dark-small { font-family: 'Microsoft YaHei', sans-serif; font-size: 13px; fill: #9fb2c8; }
+    .dark-label { font-family: 'Microsoft YaHei', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; fill: #78a9d6; }
+  </style>
+  <rect width="1920" height="1120" fill="#cbd6e1"/>
+  <rect x="42" y="34" width="1836" height="1038" rx="12" fill="#f7f9fc" stroke="#9aabba" stroke-width="2"/>
+  <rect x="42" y="34" width="1836" height="58" rx="12" fill="#1b2632"/>
+  <rect x="42" y="80" width="1836" height="12" fill="#1b2632"/>
+  <rect x="42" y="34" width="1836" height="3" fill="#3b87b6"/>
+
+  <rect x="65" y="51" width="25" height="25" rx="4" fill="none" stroke="#9ed1ef" stroke-width="2"/>
+  <path d="M70 66 L76 59 L83 66" fill="none" stroke="#9ed1ef" stroke-width="2"/>
+  <text x="104" y="55" class="dark-label">INDUSTRIAL WORKFLOW PLATFORM</text>
+  <text x="104" y="75" class="dark" font-size="18" font-weight="700">Process Workbench</text>
+  <rect x="375" y="40" width="83" height="48" fill="#233547"/>
+  <text x="397" y="70" class="dark" font-size="15" font-weight="700">工作流</text>
+  <text x="478" y="70" class="dark-small">结果分析</text>
+  <rect x="1594" y="48" width="136" height="29" rx="5" fill="#202e3c" stroke="#40576a"/>
+  <circle cx="1610" cy="62" r="4" fill="#58bd9e"/>
+  <text x="1621" y="67" class="dark-small" font-size="12">API 已连接</text>
+  <rect x="1750" y="47" width="107" height="31" rx="5" fill="#2a6f9e"/>
+  <text x="1775" y="68" class="dark" font-size="13" font-weight="700">运行工作流</text>
+
+  <!-- activity rail / library -->
+  <rect x="42" y="92" width="50" height="954" fill="#202c38"/>
+  <rect x="46" y="112" width="39" height="38" rx="5" fill="#304658"/>
+  <rect x="42" y="120" width="3" height="21" fill="#7bc3eb"/>
+  <text x="58" y="138" class="dark" font-size="20">◫</text>
+  <text x="59" y="187" class="dark-small" font-size="20">▷</text>
+  <text x="57" y="233" class="dark-small" font-size="20">▦</text>
+  <text x="60" y="280" class="dark-small" font-size="19">!</text>
+  <text x="58" y="1018" class="dark-small" font-size="19">⚙</text>
+  <rect x="92" y="92" width="238" height="744" fill="#ffffff" stroke="#d3dee8"/>
+  <text x="111" y="120" class="label">WORKFLOW</text><text x="111" y="143" class="title">节点库</text>
+  <line x1="110" x2="312" y1="162" y2="162" stroke="#d8e1ea"/>
+  <text x="111" y="190" class="tiny" font-weight="700">工艺应用</text>
+  <rect x="112" y="204" width="26" height="26" rx="5" fill="#e5f5f1"/><text x="119" y="224" fill="#167b70" font-size="16">◇</text>
+  <text x="148" y="217" class="t" font-size="14" font-weight="700">WTC 壁厚补偿</text><text x="148" y="235" class="tiny">输入、过程、输出在 Inspector 查看</text>
+  <rect x="112" y="258" width="26" height="26" rx="5" fill="#f2ecfa"/><text x="119" y="278" fill="#7555a8" font-size="16">↯</text>
+  <text x="148" y="271" class="t" font-size="14" font-weight="700">条件分支</text><text x="148" y="289" class="tiny">根据运行指标控制路径</text>
+  <line x1="110" x2="312" y1="318" y2="318" stroke="#d8e1ea"/>
+  <text x="111" y="346" class="tiny" font-weight="700">虚拟加工</text>
+  <rect x="112" y="360" width="26" height="26" rx="5" fill="#fff2dc"/><text x="119" y="380" fill="#ae6b11" font-size="16">◌</text>
+  <text x="148" y="373" class="t" font-size="14" font-weight="700">VM 误差预测</text><text x="148" y="391" class="tiny">预测、Unity 工序、结果分析</text>
+  <rect x="110" y="720" width="202" height="75" rx="6" fill="#f4f7fa"/>
+  <text x="121" y="744" class="tiny">拖入 Canvas 创建节点。</text><text x="121" y="764" class="tiny">参数与结果不会堆在此处。</text><text x="121" y="782" class="tiny">选中后进入 Bottom Inspector。</text>
+
+  <!-- editor toolbar/canvas -->
+  <rect x="330" y="92" width="1126" height="47" fill="#ffffff" stroke="#d3dee8"/>
+  <text x="349" y="122" class="t" font-size="15" font-weight="700">流程 / 叶片加工验证</text>
+  <rect x="544" y="105" width="79" height="23" rx="4" fill="#fff" stroke="#cad7e2"/><text x="557" y="121" class="tiny">导入快照</text>
+  <rect x="632" y="105" width="79" height="23" rx="4" fill="#fff" stroke="#cad7e2"/><text x="646" y="121" class="tiny">排列画布</text>
+  <rect x="1244" y="104" width="189" height="25" rx="4" fill="#2871a2"/><text x="1270" y="122" fill="#fff" font-family="Microsoft YaHei" font-size="13" font-weight="700">从选中节点运行</text>
+  <rect x="330" y="139" width="1126" height="507" fill="#f5f8fb"/>
+  <path d="M330 159H1456 M330 179H1456 M330 199H1456 M330 219H1456 M330 239H1456 M330 259H1456 M330 279H1456 M330 299H1456 M330 319H1456 M330 339H1456 M330 359H1456 M330 379H1456 M330 399H1456 M330 419H1456 M330 439H1456 M330 459H1456 M330 479H1456 M330 499H1456 M330 519H1456 M330 539H1456 M330 559H1456 M330 579H1456 M330 599H1456 M330 619H1456" stroke="#e3ebf3" stroke-width="1"/>
+  <path d="M350 139V646 M370 139V646 M390 139V646 M410 139V646 M430 139V646 M450 139V646 M470 139V646 M490 139V646 M510 139V646 M530 139V646 M550 139V646 M570 139V646 M590 139V646 M610 139V646 M630 139V646 M650 139V646 M670 139V646 M690 139V646 M710 139V646 M730 139V646 M750 139V646 M770 139V646 M790 139V646 M810 139V646 M830 139V646 M850 139V646 M870 139V646 M890 139V646 M910 139V646 M930 139V646 M950 139V646 M970 139V646 M990 139V646 M1010 139V646 M1030 139V646 M1050 139V646 M1070 139V646 M1090 139V646 M1110 139V646 M1130 139V646 M1150 139V646 M1170 139V646 M1190 139V646 M1210 139V646 M1230 139V646 M1250 139V646 M1270 139V646 M1290 139V646 M1310 139V646 M1330 139V646 M1350 139V646 M1370 139V646 M1390 139V646 M1410 139V646 M1430 139V646" stroke="#e3ebf3" stroke-width="1"/>
+  <rect x="351" y="155" width="474" height="29" rx="4" fill="#ffffff" fill-opacity=".88" stroke="#d9e4ed"/><text x="362" y="174" class="tiny">默认画布仅显示业务节点；真实三节点细节在 Bottom Inspector 可查。</text>
+  <path d="M614 348 H683 M883 348 H958" stroke="#8db5cb" stroke-width="3"/><path d="M683 343 l10 5 l-10 5 M958 343 l10 5 l-10 5" fill="#8db5cb"/>
+
+  <!-- unified nodes -->
+  <g transform="translate(428 280)">
+    <rect width="186" height="119" rx="7" fill="#fff" stroke="#cad8e3"/><rect width="4" height="119" rx="2" fill="#147a70"/>
+    <rect x="12" y="12" width="25" height="25" rx="4" fill="#e5f5f1"/><text x="19" y="31" fill="#147a70" font-size="16">◇</text>
+    <text x="46" y="25" class="node-title">WTC 壁厚补偿</text><text x="46" y="40" class="node-meta">process-group · WTC-01</text>
+    <rect x="141" y="13" width="35" height="18" rx="9" fill="#e4f5f1"/><text x="149" y="26" fill="#147a70" font-family="Microsoft YaHei" font-size="10" font-weight="700">已完成</text>
+    <line x1="0" x2="186" y1="49" y2="49" stroke="#e3ebf1"/><text x="13" y="70" class="small" font-size="12"><tspan font-weight="700">输入 2 项</tspan><tspan> · 补偿参数已应用</tspan></text><text x="13" y="89" class="small" font-size="12">输出：补偿后的工艺参数</text>
+    <line x1="0" x2="186" y1="96" y2="96" stroke="#e3ebf1"/>
+    <rect x="12" y="102" width="29" height="13" rx="2" fill="#f4fbf9" stroke="#bfdfd8"/><text x="17" y="112" fill="#147a70" font-family="Microsoft YaHei" font-size="8" font-weight="700">输入</text><text x="44" y="112" fill="#147a70" font-size="10">→</text><rect x="56" y="102" width="29" height="13" rx="2" fill="#f4fbf9" stroke="#bfdfd8"/><text x="61" y="112" fill="#147a70" font-family="Microsoft YaHei" font-size="8" font-weight="700">过程</text><text x="88" y="112" fill="#147a70" font-size="10">→</text><rect x="100" y="102" width="29" height="13" rx="2" fill="#f4fbf9" stroke="#bfdfd8"/><text x="105" y="112" fill="#147a70" font-family="Microsoft YaHei" font-size="8" font-weight="700">输出</text>
+  </g>
+  <g transform="translate(697 280)">
+    <rect width="186" height="119" rx="7" fill="#fff" stroke="#cad8e3"/><rect width="4" height="119" rx="2" fill="#7655a8"/>
+    <rect x="12" y="12" width="25" height="25" rx="4" fill="#f1ebfa"/><text x="19" y="31" fill="#7655a8" font-size="16">↯</text>
+    <text x="46" y="25" class="node-title">误差阈值检查</text><text x="46" y="40" class="node-meta">logic · condition-02</text>
+    <rect x="145" y="13" width="30" height="18" rx="9" fill="#e4f5f1"/><text x="152" y="26" fill="#147a70" font-family="Microsoft YaHei" font-size="10" font-weight="700">通过</text>
+    <line x1="0" x2="186" y1="49" y2="49" stroke="#e3ebf1"/><text x="13" y="70" class="small" font-size="12"><tspan font-weight="700">条件：</tspan><tspan>最大绝对误差 ≤ 0.10 mm</tspan></text><text x="13" y="89" class="small" font-size="12">当前路径：通过</text><line x1="0" x2="186" y1="96" y2="96" stroke="#e3ebf1"/><text x="13" y="113" class="tiny">条件分支</text><text x="146" y="113" class="node-meta">TRUE</text>
+  </g>
+  <g transform="translate(968 280)">
+    <rect width="186" height="119" rx="7" fill="#fff" stroke="#3281b5" stroke-width="2"/><rect x="-3" y="-3" width="192" height="125" rx="9" fill="none" stroke="#8fc3e0" stroke-opacity=".35" stroke-width="4"/><rect width="4" height="119" rx="2" fill="#ae6b11"/>
+    <rect x="12" y="12" width="25" height="25" rx="4" fill="#fff2dc"/><text x="19" y="31" fill="#ae6b11" font-size="16">◌</text>
+    <text x="46" y="25" class="node-title">虚拟加工 · VM-03</text><text x="46" y="40" class="node-meta">virtual · result-v17</text>
+    <rect x="137" y="13" width="39" height="18" rx="9" fill="#fff2dc"/><text x="144" y="26" fill="#ae6b11" font-family="Microsoft YaHei" font-size="10" font-weight="700">待预览</text>
+    <line x1="0" x2="186" y1="49" y2="49" stroke="#e3ebf1"/><text x="13" y="70" class="small" font-size="12" font-weight="700">预测结果已生成</text><text x="13" y="89" class="small" font-size="12">最大绝对误差：0.082 mm</text><line x1="0" x2="186" y1="96" y2="96" stroke="#e3ebf1"/><text x="13" y="113" fill="#206b9b" font-family="Microsoft YaHei" font-size="11" font-weight="700">查看误差结果</text><text x="111" y="113" class="node-meta">未准备</text>
+  </g>
+
+  <!-- unity -->
+  <rect x="1456" y="92" width="422" height="954" fill="#111927"/>
+  <text x="1477" y="118" class="dark-label">VIRTUAL MACHINING PLATFORM</text><text x="1477" y="143" class="dark" font-size="18" font-weight="700">Unity 工业操作区</text><text x="1477" y="164" class="dark-small">VM-03 · result-v17 · session 尚未准备</text>
+  <rect x="1477" y="181" width="378" height="61" rx="6" fill="#192c44" stroke="#355171"/>
+  <text x="1490" y="200" class="dark-label">技术快捷操作</text><rect x="1490" y="209" width="138" height="23" rx="4" fill="#2d759e"/><text x="1502" y="225" class="dark" font-size="12" font-weight="700">▶ 执行预览工序</text><text x="1640" y="225" class="dark-small" font-size="10">不会自动重跑计算</text>
+  <rect x="1477" y="254" width="378" height="185" rx="6" fill="#152136" stroke="#2b3f5b"/>
+  <text x="1490" y="278" class="dark" font-size="14" font-weight="700">当前工序：输入实体准备</text><text x="1758" y="278" fill="#e8bd70" font-family="Microsoft YaHei" font-size="10">等待执行</text>
+  <g font-family="Microsoft YaHei" font-size="12"><circle cx="1498" cy="306" r="9" fill="#1f4b48" stroke="#3b9f87"/><text x="1494" y="310" fill="#83d5bd">✓</text><text x="1516" y="311" class="dark-small">工艺求解</text><text x="1765" y="311" class="dark-small" font-size="10">result-v17</text><circle cx="1498" cy="335" r="9" fill="#3a2d18" stroke="#c98b2e"/><text x="1495" y="339" fill="#ffd07b">2</text><text x="1516" y="340" class="dark" font-size="12" font-weight="700">输入实体准备</text><circle cx="1498" cy="364" r="9" fill="none" stroke="#617791"/><text x="1495" y="368" fill="#9fb1c5">3</text><text x="1516" y="369" class="dark-small">场景与误差场复核</text><circle cx="1498" cy="393" r="9" fill="none" stroke="#617791"/><text x="1495" y="397" fill="#9fb1c5">4</text><text x="1516" y="398" class="dark-small">仿真加工任务</text><circle cx="1498" cy="422" r="9" fill="none" stroke="#617791"/><text x="1495" y="426" fill="#9fb1c5">5</text><text x="1516" y="427" class="dark-small">TriDexel 实体归档</text></g>
+  <rect x="1477" y="451" width="378" height="384" rx="6" fill="#0b1220" stroke="#2b3f5b"/>
+  <path d="M1480 683 H1851 M1490 653 H1841 M1510 623 H1821 M1530 593 H1801" stroke="#243950" stroke-width="1"/><path d="M1490 451 V835 M1520 451 V835 M1550 451 V835 M1580 451 V835 M1610 451 V835 M1640 451 V835 M1670 451 V835 M1700 451 V835 M1730 451 V835 M1760 451 V835 M1790 451 V835 M1820 451 V835" stroke="#1d3148" stroke-width="1"/>
+  <path d="M1560 703 L1780 703 L1810 670 L1590 670 Z" fill="#2d4862" stroke="#6686a3"/><rect x="1750" y="500" width="9" height="132" fill="#b7c8d8"/><circle cx="1590" cy="660" r="6" fill="#e6a13d"/><circle cx="1637" cy="649" r="6" fill="#e6a13d"/><circle cx="1686" cy="658" r="6" fill="#e6a13d"/><circle cx="1727" cy="651" r="6" fill="#e6a13d"/>
+  <text x="1490" y="471" class="dark-small" font-family="Consolas" font-size="10">UNITY VIEWPORT · WORKPIECE LOCAL MM</text>
+  <rect x="1490" y="760" width="166" height="47" rx="4" fill="#152136" stroke="#405570"/><text x="1500" y="778" class="dark-small" font-size="9">SELECTED VM</text><text x="1500" y="796" class="dark" font-size="12">VM-03</text>
+  <rect x="1667" y="760" width="166" height="47" rx="4" fill="#152136" stroke="#405570"/><text x="1677" y="778" class="dark-small" font-size="9">ERROR FIELD</text><text x="1677" y="796" class="dark" font-size="12">设计面误差 · 48 点</text>
+  <rect x="1477" y="848" width="378" height="47" rx="5" fill="#18263b" stroke="#3a4d66"/><text x="1490" y="869" fill="#ffd07b" font-family="Microsoft YaHei" font-size="11" font-weight="700">运行时状态：</text><text x="1490" y="885" class="dark-small" font-size="10">Unity idle 协议未确认；只报告已知命令、回调与 warning。</text>
+
+  <!-- Inspector -->
+  <rect x="92" y="646" width="1364" height="200" fill="#fff" stroke="#c6d3df"/>
+  <text x="112" y="674" class="t" font-size="15" font-weight="700">Bottom Inspector</text><text x="267" y="674" fill="#216b9b" font-family="Microsoft YaHei" font-size="13" font-weight="700">概览</text><text x="325" y="674" class="tiny">输入</text><text x="374" y="674" class="tiny">过程</text><text x="423" y="674" class="tiny">输出</text>
+  <line x1="92" x2="1456" y1="690" y2="690" stroke="#d4dee7"/>
+  <text x="113" y="720" class="title" font-size="15">WTC 壁厚补偿</text><text x="113" y="746" class="tiny">运行时结构</text><text x="254" y="746" class="small" font-size="12" font-weight="700">输入 → 过程 → 输出</text><text x="113" y="772" class="tiny">当前状态</text><text x="254" y="772" fill="#147a70" font-family="Microsoft YaHei" font-size="12" font-weight="700">已完成</text><text x="113" y="798" class="tiny">下游消费者</text><text x="254" y="798" class="small" font-size="12" font-weight="700">VM-03</text>
+  <line x1="486" x2="486" y1="710" y2="823" stroke="#e3eaf1"/>
+  <text x="510" y="720" class="title" font-size="15">当前选择的解释</text><text x="510" y="746" class="tiny">输入</text><text x="632" y="746" class="small" font-size="12" font-weight="700">wall error / process params</text><text x="510" y="772" class="tiny">过程</text><text x="632" y="772" class="small" font-size="12" font-weight="700">补偿配置 v4</text><text x="510" y="798" class="tiny">输出</text><text x="632" y="798" class="small" font-size="12" font-weight="700">参数 patch 已生成</text>
+  <line x1="929" x2="929" y1="710" y2="823" stroke="#e3eaf1"/>
+  <text x="953" y="720" class="title" font-size="15">需要注意</text><rect x="953" y="736" width="448" height="65" rx="4" fill="#fff7e7"/><rect x="953" y="736" width="4" height="65" fill="#cb8a28"/><text x="970" y="760" fill="#785113" font-family="Microsoft YaHei" font-size="12">工艺节点在 v1 不提供通用导出。</text><text x="970" y="781" fill="#785113" font-family="Microsoft YaHei" font-size="12">VM 的预测误差请从“结果分析”查看和导出。</text>
+
+  <!-- analysis preview -->
+  <rect x="92" y="862" width="1364" height="184" fill="#f7f9fc" stroke="#c6d3df"/>
+  <text x="113" y="891" class="label">同一主编辑区切换：结果分析</text><text x="113" y="919" class="title">误差结果表</text><text x="113" y="940" class="small" font-size="12">VM-03 · result-v17 · 当前预测结果</text>
+  <rect x="112" y="956" width="145" height="57" rx="5" fill="#fff" stroke="#d3dee8"/><text x="124" y="975" class="tiny">最大绝对设计面误差</text><text x="124" y="998" class="t" font-size="19" font-weight="700">0.082 <tspan class="tiny">mm</tspan></text>
+  <rect x="268" y="956" width="145" height="57" rx="5" fill="#fff" stroke="#d3dee8"/><text x="280" y="975" class="tiny">平均设计面误差</text><text x="280" y="998" class="t" font-size="19" font-weight="700">0.031 <tspan class="tiny">mm</tspan></text>
+  <rect x="424" y="956" width="112" height="57" rx="5" fill="#fff" stroke="#d3dee8"/><text x="436" y="975" class="tiny">测点数</text><text x="436" y="998" class="t" font-size="19" font-weight="700">48</text>
+  <rect x="1296" y="880" width="130" height="29" rx="4" fill="#2871a2"/><text x="1307" y="900" fill="#fff" font-family="Microsoft YaHei" font-size="12" font-weight="700">↓ 导出 CSV</text>
+  <rect x="557" y="956" width="869" height="57" rx="5" fill="#fff" stroke="#d3dee8"/>
+  <text x="574" y="976" class="tiny" font-weight="700">测点 ID</text><text x="688" y="976" class="tiny" font-weight="700">X / Y / Z (mm)</text><text x="887" y="976" class="tiny" font-weight="700">设计面误差 (mm)</text><text x="574" y="998" class="small" font-family="Consolas" font-size="12">P-17</text><text x="688" y="998" class="small" font-family="Consolas" font-size="12">42.100 / 18.500 / 6.200</text><text x="887" y="998" fill="#b54747" font-family="Consolas" font-size="13" font-weight="700">+0.082</text><text x="1100" y="998" class="tiny">更多列按需展开</text>
+
+  <rect x="42" y="1046" width="1836" height="26" rx="0 0 12 12" fill="#1d2935"/>
+  <text x="63" y="1064" fill="#7bd0b7" font-family="Microsoft YaHei" font-size="11">● 工作流状态：可运行</text><text x="238" y="1064" class="dark-small" font-size="11">选择：VM-03</text><text x="358" y="1064" class="dark-small" font-size="11">API：已连接</text><text x="1620" y="1064" fill="#eac16f" font-family="Microsoft YaHei" font-size="11">Unity：idle 未确认</text>
+</svg>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工业工作台 UX v1 · 视觉伴随稿</title>
+  <style>
+    :root {
+      --bg: #0f151c;
+      --title: #1a222c;
+      --surface: #f7f9fc;
+      --surface-raised: #ffffff;
+      --surface-soft: #eef3f8;
+      --surface-muted: #e7edf4;
+      --line: #d5dee8;
+      --line-strong: #b9c8d7;
+      --ink: #172533;
+      --muted: #63758a;
+      --muted-2: #8c9bac;
+      --blue: #286fa8;
+      --blue-soft: #e5f0f8;
+      --teal: #147a70;
+      --teal-soft: #e4f5f1;
+      --amber: #ad6b11;
+      --amber-soft: #fff3dc;
+      --red: #b74242;
+      --red-soft: #fee9e8;
+      --purple: #7655a8;
+      --purple-soft: #f1ebfa;
+      --unity: #111927;
+      --unity-2: #172236;
+      --unity-line: #2a3b57;
+      --unity-text: #e8f0fb;
+      --unity-muted: #94a5bb;
+      --shadow: 0 10px 24px rgba(22, 39, 56, .10);
+      --radius: 7px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 1180px; background: #cbd5e0; color: var(--ink); font-family: var(--sans); font-size: 13px; }
+    button { font: inherit; }
+    .app { height: 100vh; min-height: 720px; display: grid; grid-template-rows: 48px minmax(0, 1fr) 26px; background: var(--surface); overflow: hidden; }
+
+    .topbar { background: var(--title); color: #eff5fb; display: flex; align-items: center; gap: 20px; padding: 0 14px; border-top: 3px solid #2e668e; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 260px; }
+    .brand-mark { width: 23px; height: 23px; border: 1.5px solid #78b5dc; border-radius: 4px; display: grid; place-items: center; color: #a6d9f7; font-size: 14px; }
+    .brand-copy small { display: block; color: #91a8bb; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .brand-copy strong { display: block; font-size: 14px; letter-spacing: -.01em; }
+    .top-views { display: flex; height: 100%; align-items: stretch; gap: 2px; }
+    .top-view { color: #b8c9d8; background: transparent; border: 0; padding: 0 11px; cursor: pointer; border-bottom: 2px solid transparent; }
+    .top-view.active { color: #fff; border-bottom-color: #68b2dc; background: rgba(255,255,255,.035); }
+    .top-spacer { flex: 1; }
+    .top-meta { display: flex; align-items: center; gap: 8px; color: #b2c2d2; font-size: 11px; }
+    .connection { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #334558; border-radius: 4px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #4fbd9e; box-shadow: 0 0 0 3px rgba(79,189,158,.12); }
+    .command { border: 1px solid #42637a; background: #244a68; color: #fff; border-radius: 4px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
+
+    .workbench { min-height: 0; display: grid; grid-template-columns: 48px 222px minmax(480px, 1fr) 364px; grid-template-rows: minmax(0, 1fr) 202px; background: var(--surface); }
+    .activity { grid-row: 1 / span 2; background: #202b37; border-right: 1px solid #293848; display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 5px; }
+    .activity-btn { width: 34px; height: 34px; border: 0; border-radius: 5px; background: transparent; color: #8da1b4; cursor: pointer; position: relative; display: grid; place-items: center; font-size: 17px; }
+    .activity-btn.active { color: #e9f5fd; background: #2d4254; }
+    .activity-btn.active::before { content: ""; position: absolute; left: -7px; width: 2px; height: 20px; background: #79c2e9; }
+    .activity-bottom { margin-top: auto; }
+
+    .node-library { grid-column: 2; grid-row: 1; border-right: 1px solid var(--line); background: var(--surface-raised); overflow: hidden; }
+    .side-heading { height: 39px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--blue); text-transform: uppercase; letter-spacing: .06em; font-size: 9px; font-weight: 800; }
+    .side-heading h2 { margin: 2px 0 0; font-size: 13px; }
+    .side-actions { color: var(--muted); font-size: 16px; }
+    .node-list { padding: 10px; display: grid; gap: 10px; }
+    .library-group { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .library-group:last-child { border: 0; }
+    .library-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .04em; margin: 2px 0 7px; }
+    .library-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 6px; border-radius: 5px; }
+    .library-item:hover { background: var(--surface-soft); }
+    .type-icon { width: 23px; height: 23px; border-radius: 4px; display: grid; place-items: center; flex: 0 0 auto; font-size: 13px; font-weight: 800; }
+    .type-icon.process { background: var(--teal-soft); color: var(--teal); }
+    .type-icon.logic { background: var(--purple-soft); color: var(--purple); }
+    .type-icon.vm { background: var(--amber-soft); color: var(--amber); }
+    .library-name { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .library-desc { color: var(--muted); font-size: 10px; line-height: 1.35; margin-top: 2px; }
+    .library-note { margin: 10px; padding: 9px; color: var(--muted); background: #f4f7fa; border-radius: 5px; font-size: 10px; line-height: 1.45; }
+
+    .editor { grid-column: 3; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); }
+    .editor-toolbar { height: 40px; flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface-raised); }
+    .crumb { font-size: 12px; font-weight: 700; margin-right: 8px; }
+    .toolbar-btn { height: 27px; padding: 0 8px; border: 1px solid var(--line); background: #fff; color: #3f5366; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .toolbar-btn.primary { border-color: #2b6e9c; background: var(--blue); color: #fff; }
+    .toolbar-spacer { flex: 1; }
+    .canvas-view, .analysis-view { min-height: 0; flex: 1; position: relative; overflow: hidden; }
+    .canvas-view { display: block; background-color: #f5f8fb; background-image: linear-gradient(#e3ebf3 1px, transparent 1px), linear-gradient(90deg, #e3ebf3 1px, transparent 1px); background-size: 20px 20px; }
+    .analysis-view { display: none; background: #f7f9fc; padding: 22px; overflow: auto; }
+    .analysis-view.active { display: block; }
+    .canvas-view.hidden { display: none; }
+    .canvas-note { position: absolute; left: 18px; top: 15px; color: #647a8e; font-size: 11px; background: rgba(255,255,255,.84); border: 1px solid #dbe5ee; border-radius: 4px; padding: 6px 8px; }
+    .canvas-controls { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+    .canvas-controls button { width: 30px; height: 29px; border: 0; border-bottom: 1px solid var(--line); background: #fff; color: #41576b; }
+    .canvas-controls button:last-child { border-bottom: 0; }
+
+    .flow-line { position: absolute; height: 2px; background: #8eb7cc; transform-origin: left center; opacity: .9; }
+    .flow-line.arrow::after { content: ""; position: absolute; right: -1px; top: -3px; width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid #8eb7cc; }
+    .flow-line.one { left: 255px; top: 185px; width: 102px; transform: rotate(0deg); }
+    .flow-line.two { left: 535px; top: 185px; width: 116px; transform: rotate(0deg); }
+    .flow-line.three { left: 723px; top: 185px; width: 100px; transform: rotate(0deg); }
+
+    .graph-node { position: absolute; width: 176px; min-height: 109px; background: #fff; border: 1px solid #c9d6e1; border-radius: 7px; box-shadow: 0 5px 12px rgba(30,55,76,.08); overflow: visible; }
+    .graph-node.selected { border-color: #3281b5; box-shadow: 0 0 0 2px rgba(50,129,181,.16), 0 7px 15px rgba(30,55,76,.12); }
+    .graph-node.process-node { left: 110px; top: 130px; }
+    .graph-node.logic-node { left: 390px; top: 130px; }
+    .graph-node.vm-node { left: 675px; top: 130px; }
+    .node-rail { position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 7px 0 0 7px; }
+    .node-rail.process { background: var(--teal); }
+    .node-rail.logic { background: var(--purple); }
+    .node-rail.vm { background: var(--amber); }
+    .node-head { height: 39px; padding: 8px 9px 5px 10px; display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid #e5ebf1; }
+    .node-head strong { display: block; font-size: 11px; line-height: 1.25; }
+    .node-head small { display: block; color: var(--muted); font-family: var(--mono); font-size: 9px; margin-top: 1px; }
+    .node-state { margin-left: auto; font-size: 9px; padding: 3px 5px; border-radius: 10px; white-space: nowrap; font-weight: 700; }
+    .node-state.ok { color: var(--teal); background: var(--teal-soft); }
+    .node-state.wait { color: var(--amber); background: var(--amber-soft); }
+    .node-body { padding: 9px 11px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .node-body b { color: #3c5266; font-weight: 700; }
+    .node-foot { display: flex; align-items: center; min-height: 28px; padding: 5px 10px; border-top: 1px solid #e5ebf1; color: #647a8c; font-size: 9px; }
+    .microflow { display: flex; align-items: center; gap: 4px; color: var(--teal); font-weight: 700; }
+    .microflow span { border: 1px solid #bfdfd8; border-radius: 3px; background: #f4fbf9; padding: 2px 3px; }
+    .port { position: absolute; top: 52px; width: 8px; height: 8px; border: 2px solid #7c9ab0; background: #fff; border-radius: 50%; }
+    .port.in { left: -5px; }
+    .port.out { right: -5px; }
+    .node-meta { margin-left: auto; font-family: var(--mono); color: var(--muted-2); }
+
+    .unity { grid-column: 4; grid-row: 1 / span 2; background: var(--unity); color: var(--unity-text); border-left: 1px solid #152239; min-height: 0; display: flex; flex-direction: column; }
+    .unity-header { min-height: 66px; padding: 12px 13px 10px; border-bottom: 1px solid var(--unity-line); }
+    .unity-header .eyebrow { color: #7da8d5; }
+    .unity-header h2 { margin: 4px 0 2px; font-size: 14px; }
+    .unity-header p { margin: 0; color: var(--unity-muted); font-size: 10px; }
+    .unity-shortcut { margin: 11px 12px 7px; padding: 9px; border: 1px solid #345171; background: #192c44; border-radius: 6px; }
+    .shortcut-label { color: #98b8d9; text-transform: uppercase; letter-spacing: .05em; font-size: 9px; font-weight: 800; }
+    .shortcut-row { margin-top: 6px; display: flex; align-items: center; gap: 7px; }
+    .run-preview { border: 1px solid #4a8cba; border-radius: 4px; background: #2d759e; color: white; padding: 7px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .shortcut-row small { color: #a9bad0; font-size: 9px; line-height: 1.3; }
+    .unity-stage { margin: 0 12px; border: 1px solid var(--unity-line); border-radius: 6px; overflow: hidden; }
+    .stage-summary { display: flex; align-items: center; padding: 8px 9px; background: #152136; }
+    .stage-summary strong { font-size: 11px; }
+    .stage-summary small { margin-left: auto; color: #e7bd70; font-size: 9px; }
+    .stage-list { padding: 5px 9px 7px; display: grid; gap: 3px; }
+    .stage { display: flex; align-items: center; gap: 7px; min-height: 25px; color: #b3c4d8; font-size: 10px; }
+    .stage-bullet { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #607791; display: grid; place-items: center; font-size: 9px; color: #8ba0b7; }
+    .stage.done .stage-bullet { color: #7dd0b7; border-color: #3c9d84; background: rgba(60,157,132,.14); }
+    .stage.current { color: #f0f6fd; font-weight: 700; }
+    .stage.current .stage-bullet { color: #ffd07a; border-color: #c88b2d; background: rgba(200,139,45,.14); }
+    .stage-note { margin-left: auto; font-size: 9px; color: #8fa3bb; }
+    .scene { margin: 10px 12px; min-height: 0; flex: 1; border: 1px solid var(--unity-line); border-radius: 6px; overflow: hidden; background: #0b1220; position: relative; }
+    .scene-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(62,91,124,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(62,91,124,.14) 1px, transparent 1px); background-size: 28px 28px; transform: perspective(320px) rotateX(52deg) scale(1.35) translateY(52px); transform-origin: bottom; }
+    .scene-object { position: absolute; left: 67px; right: 45px; bottom: 52px; height: 56px; background: linear-gradient(135deg, #415d78, #1d2d42); border: 1px solid #6382a0; transform: skewX(-16deg); box-shadow: 17px 12px 0 #132137; }
+    .scene-tool { position: absolute; right: 67px; top: 35px; width: 8px; height: 107px; background: #b7c8d8; box-shadow: 0 0 0 3px #405873; }
+    .scene-cloud { position: absolute; left: 75px; bottom: 86px; right: 55px; display: flex; justify-content: space-around; }
+    .scene-cloud i { width: 8px; height: 8px; border-radius: 50%; background: #e6a13d; box-shadow: 0 0 12px rgba(230,161,61,.8); }
+    .scene-label { position: absolute; left: 9px; top: 8px; color: #9cb2cd; font-size: 9px; font-family: var(--mono); }
+    .scene-hud { position: absolute; left: 9px; right: 9px; bottom: 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .hud-item { padding: 5px 6px; border: 1px solid rgba(103,133,167,.45); border-radius: 4px; background: rgba(17,30,48,.84); }
+    .hud-item small { display: block; color: #7f97b3; font-size: 8px; text-transform: uppercase; }
+    .hud-item b { display: block; color: #d6e6f6; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .unity-footer { margin: 0 12px 12px; padding: 7px 8px; border: 1px solid #3a4d66; border-radius: 5px; color: #b2c0d1; font-size: 9px; line-height: 1.4; }
+    .unity-footer strong { color: #ffd07b; }
+
+    .bottom { grid-column: 2 / 4; grid-row: 2; border-top: 1px solid var(--line-strong); background: var(--surface-raised); min-width: 0; display: flex; flex-direction: column; }
+    .bottom-header { height: 36px; display: flex; align-items: center; gap: 3px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+    .bottom-title { font-weight: 800; margin-right: 9px; }
+    .bottom-tab { border: 0; background: transparent; height: 28px; padding: 0 8px; color: #617487; cursor: pointer; border-bottom: 2px solid transparent; font-size: 11px; }
+    .bottom-tab.active { color: #215f8b; border-bottom-color: #2c84bc; font-weight: 800; }
+    .bottom-spacer { flex: 1; }
+    .detail-btn { border: 0; background: transparent; color: #647b8f; font-size: 11px; }
+    .inspector-content { min-height: 0; flex: 1; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; padding: 11px 13px; overflow: hidden; }
+    .inspect-block h3 { margin: 0 0 6px; font-size: 11px; }
+    .inspect-line { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; padding: 3px 0; color: var(--muted); border-bottom: 1px solid #eef2f6; }
+    .inspect-line strong { color: #31485b; font-weight: 700; text-align: right; }
+    .inspect-alert { padding: 7px; border-left: 3px solid #cb8a28; background: #fff7e7; color: #785113; font-size: 10px; line-height: 1.35; border-radius: 0 4px 4px 0; }
+    .link-action { color: #206b9b; border: 0; background: transparent; padding: 0; font-size: 10px; font-weight: 700; cursor: pointer; }
+
+    .statusbar { background: #1d2935; color: #b9c8d7; display: flex; align-items: center; gap: 16px; padding: 0 12px; font-size: 10px; }
+    .statusbar .right { margin-left: auto; display: flex; gap: 14px; }
+    .status-ok { color: #7bd0b7; }
+    .status-warn { color: #eac16f; }
+
+    .analysis-header { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .analysis-title { flex: 1; }
+    .analysis-title .eyebrow { margin-bottom: 4px; }
+    .analysis-title h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+    .analysis-title p { margin: 5px 0 0; font-size: 11px; color: var(--muted); }
+    .fresh-chip { display: inline-flex; align-items: center; gap: 5px; margin-left: 5px; color: var(--teal); background: var(--teal-soft); padding: 3px 6px; border-radius: 10px; font-size: 9px; font-weight: 800; vertical-align: middle; }
+    .export-btn { border: 1px solid #2b6e9c; background: var(--blue); color: white; border-radius: 5px; padding: 8px 10px; font-weight: 800; font-size: 11px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 10px; margin: 15px 0; }
+    .metric { padding: 11px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+    .metric small { display: block; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
+    .metric strong { display: block; margin-top: 5px; color: #243a4b; font-size: 17px; letter-spacing: -.03em; }
+    .metric strong span { color: var(--muted); font-size: 10px; font-weight: 600; margin-left: 2px; }
+    .table-shell { background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .table-toolbar { display: flex; align-items: center; padding: 8px 10px; background: #f9fbfd; border-bottom: 1px solid var(--line); }
+    .table-toolbar strong { font-size: 11px; }
+    .table-toolbar span { color: var(--muted); font-size: 10px; margin-left: 7px; }
+    .more-columns { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 4px 7px; color: #52687b; font-size: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: 10px; }
+    th { text-align: left; color: #63778a; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; background: #f4f7fa; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 8px 10px; border-bottom: 1px solid #edf1f5; color: #344b5f; font-family: var(--mono); }
+    tr:last-child td { border-bottom: 0; }
+    .error-high { color: #b54747; font-weight: 800; }
+    .error-mid { color: #b57418; font-weight: 800; }
+    .error-low { color: #287b72; font-weight: 800; }
+    .analysis-note { margin-top: 10px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .analysis-note b { color: #526b7d; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">↗</div><div class="brand-copy"><small>Industrial workflow platform</small><strong>Process Workbench</strong></div></div>
+      <nav class="top-views" aria-label="主编辑视图">
+        <button class="top-view active" id="workflowTab" onclick="showScreen('workflow')">工作流</button>
+        <button class="top-view" id="analysisTab" onclick="showScreen('analysis')">结果分析</button>
+      </nav>
+      <div class="top-spacer"></div>
+      <div class="top-meta"><span class="connection"><i class="dot"></i>API 已连接</span><span>中文</span><button class="command">运行工作流</button></div>
+    </header>
+
+    <section class="workbench">
+      <nav class="activity" aria-label="活动入口">
+        <button class="activity-btn active" title="节点库">◫</button>
+        <button class="activity-btn" title="运行">▷</button>
+        <button class="activity-btn" title="结果分析" onclick="showScreen('analysis')">▦</button>
+        <button class="activity-btn" title="诊断">!</button>
+        <div class="activity-bottom"><button class="activity-btn" title="设置">⚙</button></div>
+      </nav>
+
+      <aside class="node-library">
+        <div class="side-heading"><div><div class="eyebrow">Workflow</div><h2>节点库</h2></div><span class="side-actions">···</span></div>
+        <div class="node-list">
+          <section class="library-group"><div class="library-label">工艺应用</div><div class="library-item"><span class="type-icon process">◇</span><div><div class="library-name">WTC 壁厚补偿</div><div class="library-desc">一个业务节点；运行时保留输入、过程、输出。</div></div></div><div class="library-item"><span class="type-icon process">◇</span><div><div class="library-name">平面配准</div><div class="library-desc">工艺输入、参数与输出在 Inspector 中查看。</div></div></div></section>
+          <section class="library-group"><div class="library-label">逻辑</div><div class="library-item"><span class="type-icon logic">↯</span><div><div class="library-name">条件分支</div><div class="library-desc">根据运行指标决定后续路径。</div></div></div></section>
+          <section class="library-group"><div class="library-label">虚拟加工</div><div class="library-item"><span class="type-icon vm">◌</span><div><div class="library-name">VM 误差预测</div><div class="library-desc">预测、Unity 工序与误差结果分析。</div></div></div></section>
+        </div>
+        <div class="library-note">拖入 Canvas 创建节点。详细参数不在此处堆叠，选中后在 Bottom Inspector 查看。</div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-toolbar"><span class="crumb" id="editorCrumb">流程 / 叶片加工验证</span><button class="toolbar-btn">导入快照</button><button class="toolbar-btn">排列画布</button><button class="toolbar-btn">适配视图</button><span class="toolbar-spacer"></span><button class="toolbar-btn primary">从选中节点运行</button></div>
+        <div class="canvas-view" id="workflowScreen">
+          <div class="canvas-note">默认画布显示业务节点；真实 Process input / process / output 细节在 Inspector 可查。</div>
+          <div class="flow-line one arrow"></div><div class="flow-line two arrow"></div><div class="flow-line three arrow"></div>
+          <article class="graph-node process-node" aria-label="WTC 壁厚补偿"><i class="node-rail process"></i><span class="port in"></span><span class="port out"></span><header class="node-head"><span class="type-icon process">◇</span><div><strong>WTC 壁厚补偿</strong><small>process-group · WTC-01</small></div><span class="node-state ok">已完成</span></header><div class="node-body"><b>输入 2 项</b> · 补偿参数已应用<br>输出：补偿后的工艺参数</div><footer class="node-foot"><div class="microflow"><span>输入</span>→<span>过程</span>→<span>输出</span></div></footer></article>
+          <article class="graph-node logic-node" aria-label="误差阈值检查"><i class="node-rail logic"></i><span class="port in"></span><span class="port out"></span><header class="node-head"><span class="type-icon logic">↯</span><div><strong>误差阈值检查</strong><small>logic · condition-02</small></div><span class="node-state ok">通过</span></header><div class="node-body"><b>条件</b>：最大绝对误差 ≤ 0.10 mm<br>当前路径：通过</div><footer class="node-foot"><span>条件分支</span><span class="node-meta">TRUE</span></footer></article>
+          <article class="graph-node vm-node selected" aria-label="虚拟加工 VM-03"><i class="node-rail vm"></i><span class="port in"></span><span class="port out"></span><header class="node-head"><span class="type-icon vm">◌</span><div><strong>虚拟加工 · VM-03</strong><small>virtual · result-v17</small></div><span class="node-state wait">待预览</span></header><div class="node-body"><b>预测结果已生成</b><br>设计面最大绝对误差：0.082 mm</div><footer class="node-foot"><button class="link-action" onclick="showScreen('analysis')">查看误差结果</button><span class="node-meta">session 未准备</span></footer></article>
+          <div class="canvas-controls"><button>＋</button><button>−</button><button>⌖</button></div>
+        </div>
+
+        <section class="analysis-view" id="analysisScreen">
+          <div class="analysis-header"><div class="analysis-title"><div class="eyebrow">结果分析 / Virtual Machining</div><h1>误差结果表 <span class="fresh-chip"><i class="dot"></i>当前预测结果</span></h1><p>VM-03 · result-v17 · 运行 2026-07-13 12:42 · Unity 预览状态与预测结果独立显示</p></div><button class="export-btn">↓ 导出误差结果表（CSV）</button></div>
+          <div class="metric-grid"><div class="metric"><small>最大绝对设计面误差</small><strong>0.082 <span>mm</span></strong></div><div class="metric"><small>平均设计面误差</small><strong>0.031 <span>mm</span></strong></div><div class="metric"><small>测点数</small><strong>48 <span>points</span></strong></div></div>
+          <div class="table-shell"><div class="table-toolbar"><strong>测点误差</strong><span>按 |设计面误差| 降序</span><button class="more-columns">显示更多列 · 4</button></div><table><thead><tr><th>测点 ID</th><th>X (mm)</th><th>Y (mm)</th><th>Z (mm)</th><th>设计面误差 (mm)</th></tr></thead><tbody><tr><td>P-17</td><td>42.100</td><td>18.500</td><td>6.200</td><td class="error-high">+0.082</td></tr><tr><td>P-08</td><td>34.500</td><td>12.300</td><td>5.600</td><td class="error-high">−0.071</td></tr><tr><td>P-31</td><td>51.200</td><td>21.900</td><td>7.100</td><td class="error-mid">+0.053</td></tr><tr><td>P-22</td><td>46.000</td><td>16.400</td><td>6.800</td><td class="error-mid">−0.041</td></tr><tr><td>P-03</td><td>23.100</td><td>8.700</td><td>4.200</td><td class="error-low">+0.019</td></tr></tbody></table></div>
+          <p class="analysis-note"><b>说明：</b>表格使用工件坐标与设计面误差；执行面误差、推导厚度、执行切深与刚度按需展开。首版仅可查看和导出当前 VM 最新预测结果。</p>
+        </section>
+      </section>
+
+      <aside class="unity">
+        <header class="unity-header"><div class="eyebrow">Virtual machining platform</div><h2>Unity 工业操作区</h2><p>VM-03 · result-v17 · session 尚未准备</p></header>
+        <section class="unity-shortcut"><div class="shortcut-label">技术快捷操作</div><div class="shortcut-row"><button class="run-preview">▶ 执行预览工序</button><small>从当前预测结果开始；不会自动重跑计算。</small></div></section>
+        <section class="unity-stage"><div class="stage-summary"><strong>当前工序：场景与误差场复核</strong><small>命令尚未发送</small></div><div class="stage-list"><div class="stage done"><span class="stage-bullet">✓</span><span>工艺求解</span><span class="stage-note">result-v17</span></div><div class="stage current"><span class="stage-bullet">2</span><span>输入实体准备</span><span class="stage-note">等待执行</span></div><div class="stage"><span class="stage-bullet">3</span><span>场景与误差场复核</span></div><div class="stage"><span class="stage-bullet">4</span><span>仿真加工任务</span></div><div class="stage"><span class="stage-bullet">5</span><span>TriDexel 实体归档</span></div></div></section>
+        <section class="scene"><div class="scene-grid"></div><div class="scene-object"></div><div class="scene-tool"></div><div class="scene-cloud"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="scene-label">UNITY VIEWPORT · WORKPIECE LOCAL MM</span><div class="scene-hud"><div class="hud-item"><small>Selected VM</small><b>VM-03</b></div><div class="hud-item"><small>Input artifact</small><b>geometry-A12</b></div><div class="hud-item"><small>Prepared scene</small><b>未准备</b></div><div class="hud-item"><small>Error field</small><b>设计面误差 · 48 点</b></div></div></section>
+        <footer class="unity-footer"><strong>运行时状态：</strong>Unity idle 协议未确认。此区域只报告已知命令、回调与 warning，不将前端等待结束视为稳定完成。</footer>
+      </aside>
+
+      <section class="bottom"><div class="bottom-header"><span class="bottom-title">Bottom Inspector</span><button class="bottom-tab active">概览</button><button class="bottom-tab">输入</button><button class="bottom-tab">过程</button><button class="bottom-tab">输出</button><span class="bottom-spacer"></span><button class="detail-btn">⌃ 收起细节</button></div><div class="inspector-content"><section class="inspect-block"><h3>WTC 壁厚补偿</h3><div class="inspect-line"><span>运行时结构</span><strong>输入 → 过程 → 输出</strong></div><div class="inspect-line"><span>当前状态</span><strong>已完成</strong></div><div class="inspect-line"><span>下游消费者</span><strong>VM-03</strong></div></section><section class="inspect-block"><h3>当前选择的解释</h3><div class="inspect-line"><span>输入</span><strong>wall error / process params</strong></div><div class="inspect-line"><span>过程</span><strong>补偿配置 v4</strong></div><div class="inspect-line"><span>输出</span><strong>参数 patch 已生成</strong></div></section><section class="inspect-block"><h3>需要注意</h3><div class="inspect-alert">工艺节点在 v1 不提供通用导出。VM 的预测误差请从“结果分析”查看和导出。</div></section></div></section>
+    </section>
+
+    <footer class="statusbar"><span class="status-ok">● 工作流状态：可运行</span><span>选择：VM-03</span><span>API：已连接</span><div class="right"><span class="status-warn">Unity：idle 未确认</span><span>布局：已保存</span></div></footer>
+  </main>
+  <script>
+    function showScreen(name) {
+      const workflow = document.getElementById('workflowScreen');
+      const analysis = document.getElementById('analysisScreen');
+      const workflowTab = document.getElementById('workflowTab');
+      const analysisTab = document.getElementById('analysisTab');
+      const crumb = document.getElementById('editorCrumb');
+      const isAnalysis = name === 'analysis';
+      workflow.classList.toggle('hidden', isAnalysis);
+      analysis.classList.toggle('active', isAnalysis);
+      workflowTab.classList.toggle('active', !isAnalysis);
+      analysisTab.classList.toggle('active', isAnalysis);
+      crumb.textContent = isAnalysis ? '结果分析 / VM-03 / 当前预测结果' : '流程 / 叶片加工验证';
+    }
+  </script>
+</body>
+</html>

@@ -70,6 +70,39 @@ test('executableNodesForRunMode runs only the selected node when upstream depend
   ])
 })
 
+test('executableNodesForRunMode retains the caller selected process member semantics', () => {
+  const fixtureNodes = [
+    { id: 'logic-quality-gate-1', type: 'logic' },
+    { groupId: 'wtc-process-group-1', id: 'wtc-input-1', type: 'processInput' },
+    { groupId: 'wtc-process-group-1', id: 'wtc-process-1', type: 'process' },
+    { groupId: 'wtc-process-group-1', id: 'wtc-output-1', type: 'processOutput' },
+  ]
+  const fixtureEdges = [
+    { from: 'logic-quality-gate-1', to: 'wtc-input-1' },
+    { from: 'wtc-input-1', to: 'wtc-process-1' },
+    { from: 'wtc-process-1', to: 'wtc-output-1' },
+  ]
+  const workflowState = createInitialWorkflowState({ run_id: 'run-a', workflow_id: 'workflow-a' })
+
+  const inputSelection = executableNodesForRunMode({
+    edges: fixtureEdges,
+    mode: RUN_MODES.RUN_FROM_SELECTED,
+    nodes: fixtureNodes,
+    selectedNodeId: 'wtc-input-1',
+    workflowState,
+  })
+  const processSelection = executableNodesForRunMode({
+    edges: fixtureEdges,
+    mode: RUN_MODES.RUN_FROM_SELECTED,
+    nodes: fixtureNodes,
+    selectedNodeId: 'wtc-process-1',
+    workflowState,
+  })
+
+  assert.deepEqual(inputSelection.map((node) => node.id), ['logic-quality-gate-1'])
+  assert.deepEqual(processSelection.map((node) => node.id), ['logic-quality-gate-1', 'wtc-process-1'])
+})
+
 test('executableNodesForRunMode expands run from selected to stale upstream results', () => {
   const workflowState = createInitialWorkflowState({
     node_result_versions: [

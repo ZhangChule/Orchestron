@@ -1,7 +1,8 @@
-﻿const UNITY_BASE_URL = './virtual-machining/UnityBuild'
+﻿import { resolvePreviewBridgeMode } from './runtime/unityPreviewOperationProtocol.js'
+
+const UNITY_BASE_URL = './virtual-machining/UnityBuild'
 const UNITY_BUILD_URL = `${UNITY_BASE_URL}/Build`
 const UNITY_BUILD_CACHE_VERSION = 'workflow-unity-interface-integration-v1'
-const UNITY_LOADER_URL = versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.loader.js`)
 const UNITY_LOADER_SCRIPT_ID = 'orchestron-unity-loader'
 const UNITY_BRIDGE_OBJECT = 'FrontendBridge'
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable='true'], [contenteditable='']"
@@ -9,14 +10,10 @@ const KEYBOARD_EVENTS = new Set(['keydown', 'keypress', 'keyup'])
 const UNITY_PREVIEW_STATUS_PREFIX = 'Unity Preview Status:'
 
 const UNITY_METHODS = {
-  applyCompensationPlan: 'ApplyCompensationPlan',
-  applyCoordinateTransform: 'ApplyCoordinateTransform',
-  exportTriDexelImage: 'ExportTriDexelImage',
   importTriDexelImage: 'ImportTriDexelImage',
   loadScene: 'LoadWorkpieceAndTool',
-  previewCompensation: 'StartMaterialRemovalPreview',
+  prepareSceneInput: 'PrepareSceneInput',
   resetScene: 'ResetToInitialScene',
-  showWallErrorField: 'ShowWallErrorField',
   startMachiningJob: 'StartMachiningJob',
   setWorkpieceTransformMatrix: 'SetWorkpieceTransformMatrix',
 }
@@ -28,19 +25,29 @@ export function createVirtualMachiningWidget({
   log,
   triDexelImportSettleMs = 750,
   commandSettleMs = 80,
-  runtimeRecoveryDelayMs = 1800,
   maxRecoverableRuntimeWarnings = 2,
+  runtimeTeardownTimeoutMs = 8000,
+  createRuntimeInstanceId = defaultRuntimeInstanceId,
+  readBridgeManifest = readUnityBridgeManifest,
   wait = setTimeout,
-  now = () => Date.now(),
 }) {
   const state = {
+    bridgeBuildId: UNITY_BUILD_CACHE_VERSION,
+    bridgeManifest: null,
+    bridgeManifestPromise: null,
+    bridgeMode: 'legacy',
     instance: null,
     loading: false,
+    loadPromise: null,
     lastMachiningResult: null,
     lastRuntimeWarning: null,
     ready: false,
-    recoveringUntil: 0,
+    runtimeFaulted: false,
+    runtimeEpoch: 0,
+    runtimeInstanceId: null,
     runtimeWarningCount: 0,
+    teardownFailure: null,
+    teardownPromise: null,
     objectUrls: [],
     restoreKeyboardGuard: null,
   }
@@ -49,25 +56,28 @@ export function createVirtualMachiningWidget({
 
   async function load() {
     if (state.ready) return state.instance
-    if (state.loading) return null
+    if (state.loading) return state.loadPromise
     if (!canvas) throw new Error('Unity canvas is not mounted.')
-    await waitForUnityRuntimeRecovery()
-
+    if (state.runtimeFaulted) {
+      throw new Error('Unity runtime faulted; reload Unity runtime before previewing.')
+    }
+    const loadEpoch = state.runtimeEpoch
     state.loading = true
-    const reloadingAfterWarning = Boolean(state.lastRuntimeWarning)
-    state.restoreKeyboardGuard = state.restoreKeyboardGuard ?? installUnityKeyboardGuard()
-    writeStatus(reloadingAfterWarning ? previewStatusMessage('Reloading Unity runtime') : 'Loading Unity WebGL...')
-    writeProgress(0)
-
-    try {
-      await ensureUnityLoader()
+    const loadPromise = (async () => {
+      state.restoreKeyboardGuard = state.restoreKeyboardGuard ?? installUnityKeyboardGuard()
+      writeStatus('Loading Unity WebGL...')
+      writeProgress(0)
+      assertRuntimeEpoch(loadEpoch)
+      const bridge = await resolvePreviewBridge()
+      await ensureUnityLoader(versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.loader.js`, bridge.buildId))
+      assertRuntimeEpoch(loadEpoch)
       if (!window.createUnityInstance) throw new Error('Unity loader is not initialized.')
 
       releaseUnityKeyboardCapture(null, canvas)
       const config = await prepareUnityConfig({
-        dataUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.data.gz`),
-        frameworkUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.framework.js.gz`),
-        codeUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.wasm.gz`),
+        dataUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.data.gz`, bridge.buildId),
+        frameworkUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.framework.js.gz`, bridge.buildId),
+        codeUrl: versionedUnityAssetUrl(`${UNITY_BUILD_URL}/UnityBuild.wasm.gz`, bridge.buildId),
         streamingAssetsUrl: `${UNITY_BASE_URL}/StreamingAssets`,
         companyName: 'DefaultCompany',
         productName: 'CutSim',
@@ -81,21 +91,36 @@ export function createVirtualMachiningWidget({
         },
       })
 
-      state.instance = await window.createUnityInstance(canvas, config, (nextProgress) => {
+      const instance = await window.createUnityInstance(canvas, config, (nextProgress) => {
         writeProgress(nextProgress)
         writeStatus(`Loading Unity ${(nextProgress * 100).toFixed(0)}%`)
       })
+      if (!isRuntimeEpochCurrent(loadEpoch)) {
+        const teardown = beginUnityTeardown(instance)
+        if (teardown) void teardown.catch(() => {})
+        throw createRuntimeEpochError()
+      }
+      state.instance = instance
+      state.runtimeInstanceId = createRuntimeInstanceId()
       releaseUnityKeyboardCapture(state.instance, canvas)
       state.ready = true
       writeProgress(1)
-      writeStatus(previewStatusMessage('Ready for next preview'))
+      writeStatus(previewStatusMessage('Preview command available; Unity idle unconfirmed'))
       writeLog('Unity WebGL runtime is ready.')
       return state.instance
+    })()
+    state.loadPromise = loadPromise
+    try {
+      return await loadPromise
     } catch (error) {
+      writeProgress(1)
       writeStatus(error instanceof Error ? error.message : 'Unity load failed.')
       throw error
     } finally {
-      state.loading = false
+      if (state.loadPromise === loadPromise) {
+        state.loadPromise = null
+        state.loading = false
+      }
     }
   }
 
@@ -134,20 +159,26 @@ export function createVirtualMachiningWidget({
   }
 
   function enqueueUnityCommand(task) {
-    const run = commandQueue.catch(() => {}).then(task)
+    const commandEpoch = state.runtimeEpoch
+    const run = commandQueue.catch(() => {}).then(async () => {
+      assertRuntimeEpoch(commandEpoch)
+      return task(commandEpoch)
+    })
     commandQueue = run.catch(() => {})
     return run
   }
 
   async function sendWithRecovery(methodName, payload = null, options = {}) {
-    return enqueueUnityCommand(async () => {
+    return enqueueUnityCommand(async (commandEpoch) => {
       await load()
+      assertRuntimeEpoch(commandEpoch)
       const sendCommand = () => options.rawString
         ? sendRawString(methodName, payload)
         : send(methodName, payload)
       try {
         const sent = sendCommand()
         if (sent) await waitForUnityCommandSettle(options.commandSettleMs)
+        assertRuntimeEpoch(commandEpoch)
         return sent
       } catch (error) {
         if (!isRecoverableUnityRuntimeError(error)) throw error
@@ -162,75 +193,66 @@ export function createVirtualMachiningWidget({
     const staleInstance = state.instance
     state.instance = null
     state.ready = false
-    state.loading = false
+    state.runtimeInstanceId = null
     state.lastRuntimeWarning = message
+    state.runtimeFaulted = true
     state.runtimeWarningCount += 1
-    state.recoveringUntil = Math.max(state.recoveringUntil, now() + normalizedRuntimeRecoveryDelay())
-    if (staleInstance?.Quit) {
-      try {
-        void Promise.resolve(staleInstance.Quit()).catch((quitError) => {
-          writeLog(`Unity runtime Quit failed: ${quitError instanceof Error ? quitError.message : String(quitError)}`)
-        })
-      } catch (quitError) {
-        writeLog(`Unity runtime Quit failed: ${quitError instanceof Error ? quitError.message : String(quitError)}`)
-      }
-    }
-    writeStatus(runtimeStatus().runtime_unstable
-      ? previewStatusMessage('Runtime unstable; reset Unity before next preview')
-      : previewStatusMessage('Recovering Unity runtime: wait ' + formatRecoverySeconds(runtimeStatus().recovery_remaining_ms)))
+    advanceRuntimeEpoch()
+    const teardown = beginUnityTeardown(staleInstance)
+    if (teardown) void teardown.catch(() => {})
+    writeStatus(previewStatusMessage('Runtime faulted; reload Unity runtime before next preview'))
     writeLog(`Unity runtime became unavailable: ${message}`)
   }
 
-  async function sendWorkflowResult(workflowBody) {
-    await load()
-    const result = workflowBody?.result ?? workflowBody
-    const compensationPlan = result?.compensation_plan ?? result?.compensationPlan
-    const materialRemovalPreview = result?.material_removal_preview ?? result?.materialRemovalPreview ?? result?.preview_payload
-    const transform = result?.transform ?? result?.pose?.transform
-    const wallErrorPoints = result?.points ?? result?.wallErrorPoints
-
-    if (compensationPlan) {
-      return sendWithRecovery(UNITY_METHODS.previewCompensation, {
-        source: 'workflow_platform',
-        type: 'machining_compensation_plan_preview',
-        compensation_plan: compensationPlan,
-        suggestion_value: result.suggestion_value,
-        average_error: result.average_error,
-        point_count: result.point_count,
+  function beginUnityTeardown(instance) {
+    if (state.teardownPromise) return state.teardownPromise
+    if (!instance?.Quit) return null
+    let quitResult
+    try {
+      quitResult = instance.Quit()
+    } catch (quitError) {
+      writeLog(`Unity runtime Quit failed: ${quitError instanceof Error ? quitError.message : String(quitError)}`)
+      state.teardownFailure = quitError
+      return null
+    }
+    const teardownPromise = Promise.resolve(quitResult)
+      .catch((quitError) => {
+        writeLog(`Unity runtime Quit failed: ${quitError instanceof Error ? quitError.message : String(quitError)}`)
+        state.teardownFailure = quitError
+        throw quitError
       })
-    }
-
-    if (materialRemovalPreview) {
-      return sendWithRecovery(UNITY_METHODS.previewCompensation, materialRemovalPreview)
-    }
-
-    if (Array.isArray(wallErrorPoints)) {
-      return sendWithRecovery(UNITY_METHODS.showWallErrorField, {
-        source: 'workflow_platform',
-        type: 'wall_error_field',
-        points: wallErrorPoints,
-        summary: result.summary ?? null,
+      .finally(() => {
+        if (state.teardownPromise === teardownPromise) state.teardownPromise = null
       })
-    }
+    state.teardownPromise = teardownPromise
+    return teardownPromise
+  }
 
-    if (transform) {
-      return sendWithRecovery(UNITY_METHODS.applyCoordinateTransform, {
-        source: 'workflow_platform',
-        type: 'coordinate_transform',
-        transform,
-        pose: result.pose ?? null,
-      })
-    }
+  function advanceRuntimeEpoch() {
+    state.runtimeEpoch += 1
+    return state.runtimeEpoch
+  }
 
-    writeLog('Current workflow result has no virtual-machining contract payload.')
-    return false
+  function isRuntimeEpochCurrent(epoch) {
+    return epoch === state.runtimeEpoch && !state.runtimeFaulted
+  }
+
+  function assertRuntimeEpoch(epoch) {
+    if (!isRuntimeEpochCurrent(epoch)) throw createRuntimeEpochError()
+  }
+
+  function createRuntimeEpochError() {
+    return new Error('Unity preview operation was cancelled because the runtime changed; reload Unity runtime before previewing.')
   }
 
   function dispose() {
     const instance = state.instance
     state.instance = null
     state.ready = false
-    if (instance?.Quit) void instance.Quit()
+    state.runtimeInstanceId = null
+    advanceRuntimeEpoch()
+    const teardown = beginUnityTeardown(instance)
+    if (teardown) void teardown.catch(() => {})
     state.objectUrls.forEach((url) => URL.revokeObjectURL(url))
     state.objectUrls = []
     state.restoreKeyboardGuard?.()
@@ -241,63 +263,83 @@ export function createVirtualMachiningWidget({
   return {
     dispose,
     load,
+    previewBridgeInfo: () => ({
+      buildId: state.bridgeBuildId,
+      mode: state.bridgeMode,
+      runtimeInstanceId: state.runtimeInstanceId,
+    }),
+    prepareSceneInput: async (payload) => {
+      await load()
+      if (state.bridgeMode !== 'operation-v1') {
+        throw new Error('Unity preview operation-v1 is not declared by the loaded build.')
+      }
+      return sendWithRecovery(UNITY_METHODS.prepareSceneInput, payload)
+    },
     reloadRuntime: async () => {
-      return enqueueUnityCommand(async () => {
-        const instance = state.instance
-        state.instance = null
-        state.ready = false
-        state.loading = false
-        state.lastMachiningResult = null
-        state.lastRuntimeWarning = null
-        state.runtimeWarningCount = 0
-        state.recoveringUntil = 0
-        if (instance?.Quit) {
-          try {
-            await Promise.resolve(instance.Quit())
-          } catch (quitError) {
-            writeLog(`Unity runtime Quit failed: ${quitError instanceof Error ? quitError.message : String(quitError)}`)
-          }
-        }
-        writeStatus(previewStatusMessage('Reloading Unity runtime'))
-        const loaded = await load()
-        state.lastRuntimeWarning = null
-        state.runtimeWarningCount = 0
-        state.recoveringUntil = 0
-        writeStatus(previewStatusMessage('Ready for next preview'))
-        return Boolean(loaded)
-      })
+      const reloadEpoch = advanceRuntimeEpoch()
+      if (state.loading) {
+        throw new Error('Unity runtime is still loading; refresh the workbench after saving a snapshot.')
+      }
+      if (state.teardownFailure) {
+        throw new Error('Unity runtime did not shut down cleanly; refresh the workbench after saving a snapshot.')
+      }
+      const instance = state.instance
+      state.instance = null
+      state.ready = false
+      state.runtimeInstanceId = null
+      state.lastMachiningResult = null
+      const teardown = state.teardownPromise ?? beginUnityTeardown(instance)
+      try {
+        if (teardown) await waitForUnityTeardown(teardown)
+      } catch (error) {
+        state.runtimeFaulted = true
+        state.teardownFailure = state.teardownFailure ?? error
+        writeStatus(previewStatusMessage('Unity shutdown was not confirmed; refresh workbench after saving a snapshot'))
+        throw error
+      }
+      if (state.teardownFailure) {
+        throw new Error('Unity runtime did not shut down cleanly; refresh the workbench after saving a snapshot.')
+      }
+      if (reloadEpoch !== state.runtimeEpoch) throw createRuntimeEpochError()
+      state.lastRuntimeWarning = null
+      state.runtimeFaulted = false
+      state.runtimeWarningCount = 0
+      state.teardownFailure = null
+      writeStatus(previewStatusMessage('Reloading Unity runtime'))
+      const loaded = await load()
+      state.lastRuntimeWarning = null
+      state.runtimeWarningCount = 0
+      writeStatus(previewStatusMessage('Preview command available; Unity idle unconfirmed'))
+      return Boolean(loaded)
     },
     resetScene: async () => {
       return sendWithRecovery(UNITY_METHODS.resetScene)
     },
     clearRuntimeWarnings: () => {
+      if (state.runtimeFaulted) {
+        writeStatus(previewStatusMessage('Runtime faulted; reload Unity runtime before next preview'))
+        return false
+      }
       state.runtimeWarningCount = 0
       state.lastRuntimeWarning = null
-      state.recoveringUntil = 0
-      writeStatus(previewStatusMessage('Ready for next preview'))
+      writeStatus(previewStatusMessage('Preview command available; Unity idle unconfirmed'))
+      return true
     },
     loadScene: async (payload = null) => {
       window.workflowVirtualMachiningScenePayload = payload
       return sendWithRecovery(UNITY_METHODS.loadScene)
     },
-    previewWallError: async (payload) => {
-      return sendWithRecovery(UNITY_METHODS.showWallErrorField, payload)
-    },
     startMachiningJob: async (payload) => {
       return sendWithRecovery(UNITY_METHODS.startMachiningJob, payload)
-    },
-    startMaterialRemovalPreview: async (payload) => {
-      return sendWithRecovery(UNITY_METHODS.startMachiningJob, payload)
-    },
-    showWallErrorField: async (payload) => {
-      return sendWithRecovery(UNITY_METHODS.showWallErrorField, payload)
-    },
-    exportTriDexelImage: async () => {
-      return sendWithRecovery(UNITY_METHODS.exportTriDexelImage)
     },
     handleRuntimeError: (error) => {
       if (!isRecoverableUnityRuntimeError(error)) return false
       invalidateUnityInstance(error)
+      return true
+    },
+    quarantineRuntime: (reason = 'Unity preview lifecycle could not be verified.') => {
+      if (state.runtimeFaulted) return false
+      invalidateUnityInstance(new Error(String(reason)))
       return true
     },
     runtimeStatus: () => runtimeStatus(),
@@ -309,7 +351,6 @@ export function createVirtualMachiningWidget({
     setWorkpieceTransformMatrix: async (payload) => {
       return sendWithRecovery(UNITY_METHODS.setWorkpieceTransformMatrix, payload)
     },
-    sendWorkflowResult,
   }
 
   function installMachiningCompletedListener() {
@@ -326,7 +367,7 @@ export function createVirtualMachiningWidget({
         writeLog('Unity machining completed.')
       }
     }
-    const eventNames = ['UnityMachiningCompleted', 'UnityMaterialRemovalPreviewCompleted']
+    const eventNames = ['UnityMachiningCompleted']
     eventNames.forEach((eventName) => window.addEventListener(eventName, handler))
     return () => eventNames.forEach((eventName) => window.removeEventListener(eventName, handler))
   }
@@ -379,15 +420,25 @@ export function createVirtualMachiningWidget({
     return new Promise((resolve) => wait(resolve, delay))
   }
 
+  function waitForUnityTeardown(teardown) {
+    const delay = Number(runtimeTeardownTimeoutMs)
+    if (!Number.isFinite(delay) || delay <= 0) return Promise.resolve(teardown)
+    let timeoutId = null
+    const timeout = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error('Unity runtime shutdown timed out; refresh the workbench after saving a snapshot.'))
+      }, delay)
+    })
+    return Promise.race([Promise.resolve(teardown), timeout])
+      .finally(() => {
+        if (timeoutId != null) clearTimeout(timeoutId)
+      })
+  }
+
   function waitForUnityCommandSettle(overrideDelay) {
     const delay = Number(overrideDelay ?? commandSettleMs)
     if (!Number.isFinite(delay) || delay <= 0) return Promise.resolve()
     return new Promise((resolve) => wait(resolve, delay))
-  }
-
-  function normalizedRuntimeRecoveryDelay() {
-    const delay = Number(runtimeRecoveryDelayMs)
-    return Number.isFinite(delay) && delay > 0 ? delay : 0
   }
 
   function normalizedMaxRecoverableRuntimeWarnings() {
@@ -396,48 +447,69 @@ export function createVirtualMachiningWidget({
   }
 
   function runtimeStatus() {
-    const recoveryRemainingMs = Math.max(0, state.recoveringUntil - now())
     const warningLimit = normalizedMaxRecoverableRuntimeWarnings()
-    const runtimeUnstable = warningLimit > 0 && state.runtimeWarningCount >= warningLimit
+    const runtimeUnstable = state.runtimeFaulted || Boolean(state.teardownFailure) || (warningLimit > 0 && state.runtimeWarningCount >= warningLimit)
+    const recovering = Boolean(state.teardownPromise)
     return {
       ready: state.ready,
       loading: state.loading,
-      recovering: recoveryRemainingMs > 0,
+      recovering,
       runtime_unstable: runtimeUnstable,
-      safe_to_preview: !runtimeUnstable && !state.loading && recoveryRemainingMs <= 0,
-      recovery_remaining_ms: recoveryRemainingMs,
-      recovering_until: state.recoveringUntil || null,
+      safe_to_preview: !runtimeUnstable && !state.loading && !recovering,
+      recovery_remaining_ms: 0,
+      recovering_until: null,
+      requires_page_refresh: Boolean(state.teardownFailure),
+      runtime_epoch: state.runtimeEpoch,
+      runtime_instance_id: state.runtimeInstanceId,
+      preview_bridge_build_id: state.bridgeBuildId,
+      preview_bridge_mode: state.bridgeMode,
       runtime_warning_count: state.runtimeWarningCount,
       runtime_warning_limit: warningLimit,
-      block_reason: runtimeUnstable ? 'repeated_runtime_warning' : null,
+      block_reason: state.teardownFailure
+        ? 'runtime_teardown_failed'
+        : (state.runtimeFaulted
+            ? 'runtime_faulted_requires_explicit_recovery'
+            : (runtimeUnstable ? 'repeated_runtime_warning' : null)),
       last_runtime_warning: state.lastRuntimeWarning,
     }
   }
 
-  function waitForUnityRuntimeRecovery() {
-    const recoveryRemainingMs = Math.max(0, state.recoveringUntil - now())
-    if (recoveryRemainingMs <= 0) return Promise.resolve()
-    writeStatus(previewStatusMessage('Recovering Unity runtime: wait ' + formatRecoverySeconds(recoveryRemainingMs)))
-    writeLog(`Waiting ${recoveryRemainingMs}ms before reloading Unity runtime.`)
-    return new Promise((resolve) => wait(resolve, recoveryRemainingMs))
+  async function resolvePreviewBridge() {
+    if (!state.bridgeManifestPromise) {
+      state.bridgeManifestPromise = Promise.resolve(readBridgeManifest({
+        url: `${UNITY_BUILD_URL}/bridge-manifest.json`,
+      }))
+        .catch((error) => {
+          writeLog(`Unity bridge manifest unavailable; using legacy compatibility: ${error instanceof Error ? error.message : String(error)}`)
+          return null
+        })
+        .then((manifest) => {
+          state.bridgeManifest = manifest && typeof manifest === 'object' ? manifest : null
+          state.bridgeMode = resolvePreviewBridgeMode(state.bridgeManifest)
+          state.bridgeBuildId = normalizedBridgeBuildId(state.bridgeManifest?.build_id) ?? UNITY_BUILD_CACHE_VERSION
+          return {
+            buildId: state.bridgeBuildId,
+            mode: state.bridgeMode,
+          }
+        })
+    }
+    return state.bridgeManifestPromise
   }
 
   function previewStatusMessage(message) {
     return UNITY_PREVIEW_STATUS_PREFIX + ' ' + message
   }
 
-  function formatRecoverySeconds(milliseconds) {
-    const seconds = Math.max(0.1, Number(milliseconds) / 1000)
-    return seconds.toFixed(1).replace(/\.0$/, '') + 's'
-  }
-
   function writeStatus(message) {
     if (status) status.textContent = message
   }
 
-  function writeProgress(value) {
-    if (progress) progress.value = Math.max(0, Math.min(1, Number(value) || 0))
-  }
+function writeProgress(value) {
+    if (!progress) return
+    const normalized = Math.max(0, Math.min(1, Number(value) || 0))
+    progress.value = normalized
+    progress.hidden = normalized >= 1
+}
 
   function writeLog(message) {
     if (!log) return
@@ -453,12 +525,12 @@ function isRecoverableUnityRuntimeError(error) {
   return /null function|function signature mismatch|table index is out of bounds|memory access out of bounds|playerloop internal function has been called recursively|called recursively/i.test(message)
 }
 
-function versionedUnityAssetUrl(url) {
+function versionedUnityAssetUrl(url, cacheVersion = UNITY_BUILD_CACHE_VERSION) {
   const separator = url.includes('?') ? '&' : '?'
-  return `${url}${separator}v=${encodeURIComponent(UNITY_BUILD_CACHE_VERSION)}`
+  return `${url}${separator}v=${encodeURIComponent(cacheVersion)}`
 }
 
-function ensureUnityLoader() {
+function ensureUnityLoader(loaderUrl) {
   if (window.createUnityInstance) return Promise.resolve()
 
   const existing = document.getElementById(UNITY_LOADER_SCRIPT_ID)
@@ -472,12 +544,35 @@ function ensureUnityLoader() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.id = UNITY_LOADER_SCRIPT_ID
-    script.src = UNITY_LOADER_URL
+    script.src = loaderUrl
     script.async = true
     script.addEventListener('load', resolve, { once: true })
     script.addEventListener('error', () => reject(new Error('Unity loader failed.')), { once: true })
     document.body.appendChild(script)
   })
+}
+
+function normalizedBridgeBuildId(value) {
+  const buildId = String(value ?? '').trim()
+  return buildId || null
+}
+
+function defaultRuntimeInstanceId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `unity-runtime-${crypto.randomUUID()}`
+  }
+  return `unity-runtime-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+async function readUnityBridgeManifest({ url } = {}) {
+  if (typeof fetch !== 'function' || typeof window?.location?.origin !== 'string') return null
+  try {
+    const response = await fetch(url, { cache: 'no-store' })
+    if (!response.ok) return null
+    return await response.json()
+  } catch (error) {
+    return null
+  }
 }
 
 function isEditableKeyboardTarget(target) {

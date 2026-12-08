@@ -49,7 +49,7 @@ export function parseRunSnapshot(snapshot) {
 
 export function restoreRunSnapshot(snapshot) {
   const parsed = parseRunSnapshot(snapshot)
-  const workflowState = normalizeWorkflowState({
+  const normalizedWorkflowState = normalizeWorkflowState({
     ...(parsed.workflow_state ?? {}),
     event_log: cloneValue(parsed.workflow_state?.event_log ?? parsed.event_log ?? []),
     active_geometry_artifact_refs: cloneValue(parsed.workflow_state?.active_geometry_artifact_refs ?? parsed.active_geometry_artifact_refs ?? {}),
@@ -64,6 +64,10 @@ export function restoreRunSnapshot(snapshot) {
     runtime_metrics: cloneValue(parsed.workflow_state?.runtime_metrics ?? parsed.runtime_metrics ?? {}),
     visualization_sessions: cloneValue(parsed.workflow_state?.visualization_sessions ?? parsed.visualization_sessions ?? []),
   })
+  const workflowState = terminateSnapshotPreviewOwnership(
+    normalizedWorkflowState,
+    parsed.exported_at ?? parsed.timestamp ?? null,
+  )
 
   return {
     edges: cloneValue(parsed.workflow_graph.edges),
@@ -71,6 +75,41 @@ export function restoreRunSnapshot(snapshot) {
     runMode: parsed.run_mode ?? workflowState.run_mode ?? 'run_all',
     selectedNodeId: parsed.workflow_graph.selected_node_id ?? parsed.workflow_graph.nodes[0]?.id ?? null,
     workflowState,
+  }
+}
+
+function terminateSnapshotPreviewOwnership(workflowState, restoredAt) {
+  const activeSessionId = workflowState.active_visualization_session_id ?? null
+  const visualizationSessions = (workflowState.visualization_sessions ?? []).map((session) => {
+    const cloned = cloneValue(session)
+    const status = String(cloned.status ?? '').toLowerCase()
+    const isLiveSession = cloned.active === true
+      || cloned.visualization_session_id === activeSessionId
+      || ['busy', 'preparing', 'previewing', 'running'].includes(status)
+    if (!isLiveSession) return cloned
+    return {
+      ...cloned,
+      active: false,
+      invalidated_at: cloned.invalidated_at ?? restoredAt ?? undefined,
+      runtime_warning: cloned.runtime_warning ?? 'Preview activity was not resumed after snapshot restore.',
+      status: 'invalidated',
+    }
+  })
+  return {
+    ...workflowState,
+    active_visualization_session_id: null,
+    preview_runtime_status: {
+      block_reason: null,
+      current_session_id: null,
+      last_runtime_warning: null,
+      node_id: null,
+      requires_rerun_node_id: null,
+      safe_to_preview: true,
+      status: 'preview_requestable',
+      visualization_session_id: null,
+    },
+    status: workflowState.status === 'running' ? 'paused' : workflowState.status,
+    visualization_sessions: visualizationSessions,
   }
 }
 

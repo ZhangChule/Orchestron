@@ -3,12 +3,11 @@ import test from 'node:test'
 
 import { createVirtualMachiningWidget } from '../virtualMachiningWidget.js'
 
-test('startMaterialRemovalPreview sends the workflow-served Unity machining job method', async () => {
-  const sentMessages = []
+test('widget no longer exposes the legacy StartMaterialRemovalPreview entry point', () => {
   const restoreDom = installDomStubs({
     createUnityInstance: async () => ({
       Module: {},
-      SendMessage: (...args) => sentMessages.push(args),
+      SendMessage: () => {},
     }),
   })
 
@@ -20,12 +19,25 @@ test('startMaterialRemovalPreview sends the workflow-served Unity machining job 
       status: { textContent: '' },
     })
 
-    await widget.startMaterialRemovalPreview({ points: [], toolpath: null })
+    assert.equal(widget.startMaterialRemovalPreview, undefined)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
 
-    assert.equal(sentMessages.length, 1)
-    assert.equal(sentMessages[0][0], 'FrontendBridge')
-    assert.equal(sentMessages[0][1], 'StartMachiningJob')
-    assert.deepEqual(JSON.parse(sentMessages[0][2]), { points: [], toolpath: null })
+test('widget does not expose a standalone TriDexel export command outside the completed machining callback', async () => {
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => ({ Module: {}, SendMessage: () => {} }),
+  })
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      status: { textContent: '' },
+    })
+    assert.equal(typeof widget.exportTriDexelImage, 'undefined')
     widget.dispose()
   } finally {
     restoreDom()
@@ -61,8 +73,128 @@ test('startMachiningJob remains available for future Unity bridge versions', asy
   }
 })
 
-test('startMaterialRemovalPreview invalidates but does not retry a failed Unity machining command', async () => {
+test('Unity loading progress hides after the runtime is created and does not represent machining progress', async () => {
+  const progress = { hidden: false, value: 0 }
+  const restoreDom = installDomStubs({
+    createUnityInstance: async (_canvas, _config, reportProgress) => {
+      reportProgress(0.5)
+      return { Module: {}, SendMessage: () => {} }
+    },
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress,
+      status: { textContent: '' },
+    })
+
+    await widget.load()
+    assert.equal(progress.value, 1)
+    assert.equal(progress.hidden, true)
+
+    await widget.startMachiningJob({ process: { radialDepth: 1 } })
+    assert.equal(progress.hidden, true)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('missing bridge manifest keeps the current Unity Build in legacy mode and never sends an unknown prepare receiver', async () => {
   const sentMessages = []
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => ({
+      Module: {},
+      SendMessage: (...args) => sentMessages.push(args),
+    }),
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      readBridgeManifest: async () => null,
+      status: { textContent: '' },
+    })
+
+    await widget.startMachiningJob({ points: [] })
+
+    assert.equal(widget.previewBridgeInfo().mode, 'legacy')
+    assert.equal(sentMessages.some(([, receiver]) => receiver === 'PrepareSceneInput'), false)
+    await assert.rejects(() => widget.prepareSceneInput({}), /operation-v1/i)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('a matching bridge manifest enables PrepareSceneInput only for the current WebGL instance', async () => {
+  const sentMessages = []
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => ({
+      Module: {},
+      SendMessage: (...args) => sentMessages.push(args),
+    }),
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      createRuntimeInstanceId: () => 'runtime-v2',
+      log: createListStub(),
+      progress: { value: 0 },
+      readBridgeManifest: async () => ({
+        build_id: 'unity-v2',
+        capabilities: ['preview-operation-v1'],
+        protocol_version: 'unity-preview-operation.v1',
+      }),
+      status: { textContent: '' },
+    })
+
+    await widget.load()
+    await widget.prepareSceneInput({ operation_id: 'op-v2' })
+
+    assert.deepEqual(widget.previewBridgeInfo(), {
+      buildId: 'unity-v2',
+      mode: 'operation-v1',
+      runtimeInstanceId: 'runtime-v2',
+    })
+    assert.deepEqual(sentMessages.at(-1), ['FrontendBridge', 'PrepareSceneInput', JSON.stringify({ operation_id: 'op-v2' })])
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('an unloaded Unity runtime is requestable because the first preview command loads it serially', () => {
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => ({
+      Module: {},
+      SendMessage: () => {},
+    }),
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      status: { textContent: '' },
+    })
+
+    assert.equal(widget.runtimeStatus().ready, false)
+    assert.equal(widget.runtimeStatus().loading, false)
+    assert.equal(widget.runtimeStatus().safe_to_preview, true)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('recoverable runtime fault rejects later preview commands without creating a replacement Unity instance', async () => {
   let createCount = 0
   let quitCount = 0
   const restoreDom = installDomStubs({
@@ -79,7 +211,7 @@ test('startMaterialRemovalPreview invalidates but does not retry a failed Unity 
             error.name = 'RuntimeError'
             throw error
           }
-          sentMessages.push(args)
+          void args
         },
       }
     },
@@ -94,32 +226,40 @@ test('startMaterialRemovalPreview invalidates but does not retry a failed Unity 
     })
 
     await assert.rejects(
-      () => widget.startMaterialRemovalPreview({ points: [{ id: 'K1' }] }),
+      () => widget.startMachiningJob({ points: [{ id: 'K1' }] }),
       /null function/,
     )
-    await widget.startMaterialRemovalPreview({ points: [{ id: 'K2' }] })
+    await assert.rejects(
+      () => widget.startMachiningJob({ points: [{ id: 'K2' }] }),
+      /reload Unity runtime/i,
+    )
 
-    assert.equal(createCount, 2)
+    assert.equal(createCount, 1)
     assert.equal(quitCount, 1)
-    assert.equal(sentMessages.length, 1)
-    assert.equal(sentMessages[0][0], 'FrontendBridge')
-    assert.equal(sentMessages[0][1], 'StartMachiningJob')
-    assert.deepEqual(JSON.parse(sentMessages[0][2]), { points: [{ id: 'K2' }] })
+    assert.equal(widget.runtimeStatus().safe_to_preview, false)
     widget.dispose()
   } finally {
     restoreDom()
   }
 })
 
-test('handleRuntimeError invalidates a stale Unity instance for the next command', async () => {
-  const sentMessages = []
+test('explicit runtime restart waits for the faulted Unity instance to quit before creating a replacement', async () => {
   let createCount = 0
+  let quitCount = 0
+  let resolveQuit = null
+  const quitPromise = new Promise((resolve) => {
+    resolveQuit = resolve
+  })
   const restoreDom = installDomStubs({
     createUnityInstance: async () => {
       createCount += 1
       return {
         Module: {},
-        SendMessage: (...args) => sentMessages.push(args),
+        Quit: () => {
+          quitCount += 1
+          return quitPromise
+        },
+        SendMessage: () => {},
       }
     },
   })
@@ -136,11 +276,145 @@ test('handleRuntimeError invalidates a stale Unity instance for the next command
     assert.equal(createCount, 1)
     assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
 
-    await widget.startMaterialRemovalPreview({ points: [] })
+    const restartPromise = widget.reloadRuntime()
+    for (let index = 0; index < 25; index += 1) {
+      await Promise.resolve()
+    }
 
+    assert.equal(quitCount, 1)
+    assert.equal(createCount, 1)
+    resolveQuit()
+    await restartPromise
     assert.equal(createCount, 2)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('explicit runtime restart refuses to create a replacement after Unity Quit fails', async () => {
+  let createCount = 0
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => {
+      createCount += 1
+      return {
+        Module: {},
+        Quit: () => {
+          throw new Error('Unity Quit failed')
+        },
+        SendMessage: () => {},
+      }
+    },
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      status: { textContent: '' },
+    })
+
+    await widget.load()
+    assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
+    await assert.rejects(
+      () => widget.reloadRuntime(),
+      /did not shut down cleanly/i,
+    )
+    assert.equal(createCount, 1)
+    assert.equal(widget.runtimeStatus().runtime_unstable, true)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('runtime reload times out a stalled Unity Quit without creating a second WebGL instance', async () => {
+  let createCount = 0
+  const status = { textContent: '' }
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => {
+      createCount += 1
+      return {
+        Module: {},
+        Quit: () => new Promise(() => {}),
+        SendMessage: () => {},
+      }
+    },
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      runtimeTeardownTimeoutMs: 1,
+      status,
+    })
+    await widget.load()
+
+    await assert.rejects(() => widget.reloadRuntime(), /shutdown timed out|refresh the workbench/i)
+    assert.equal(createCount, 1)
+    assert.equal(widget.runtimeStatus().runtime_unstable, true)
+    assert.equal(widget.runtimeStatus().requires_page_refresh, true)
+    assert.match(status.textContent, /refresh workbench/i)
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('queued Unity commands are discarded when their runtime epoch faults before an explicit restart', async () => {
+  const sentMessages = []
+  const settleCallbacks = []
+  let createCount = 0
+  let resolveQuit = null
+  const quitPromise = new Promise((resolve) => {
+    resolveQuit = resolve
+  })
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => {
+      createCount += 1
+      const instanceNumber = createCount
+      return {
+        Module: {},
+        Quit: () => instanceNumber === 1 ? quitPromise : undefined,
+        SendMessage: (...args) => sentMessages.push({ instanceNumber, args }),
+      }
+    },
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      commandSettleMs: 25,
+      log: createListStub(),
+      progress: { value: 0 },
+      status: { textContent: '' },
+      wait: (callback) => {
+        settleCallbacks.push(callback)
+        return settleCallbacks.length
+      },
+    })
+
+    await widget.load()
+    const first = widget.resetScene()
+    const second = widget.startMachiningJob({ points: [{ error: 0.02 }] })
+    for (let index = 0; index < 25 && settleCallbacks.length < 1; index += 1) {
+      await Promise.resolve()
+    }
     assert.equal(sentMessages.length, 1)
-    assert.equal(sentMessages[0][1], 'StartMachiningJob')
+
+    assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
+    const restartPromise = widget.reloadRuntime()
+    resolveQuit()
+    await restartPromise
+    assert.equal(createCount, 2)
+
+    settleCallbacks[0]()
+    await assert.rejects(first, /cancelled|faulted/i)
+    await assert.rejects(second, /cancelled|faulted/i)
+    assert.equal(sentMessages.length, 1)
     widget.dispose()
   } finally {
     restoreDom()
@@ -177,10 +451,41 @@ test('handleRuntimeError quits the stale Unity runtime before the next preview c
   }
 })
 
-test('recoverable runtime errors expose a recovery window before the next Unity reload', async () => {
-  const sentMessages = []
+test('quarantineRuntime prevents a timed-out preview from sharing its Unity instance with a later preview', async () => {
+  let quitCount = 0
+  const restoreDom = installDomStubs({
+    createUnityInstance: async () => ({
+      Module: {},
+      Quit: () => {
+        quitCount += 1
+      },
+      SendMessage: () => {},
+    }),
+  })
+
+  try {
+    const widget = createVirtualMachiningWidget({
+      canvas: {},
+      log: createListStub(),
+      progress: { value: 0 },
+      status: { textContent: '' },
+    })
+
+    await widget.load()
+    assert.equal(widget.quarantineRuntime('Unity machining completion timed out.'), true)
+    assert.equal(quitCount, 1)
+    await assert.rejects(
+      () => widget.startMachiningJob({ points: [] }),
+      /reload Unity runtime/i,
+    )
+    widget.dispose()
+  } finally {
+    restoreDom()
+  }
+})
+
+test('recoverable runtime errors never schedule an automatic Unity retry', async () => {
   let createCount = 0
-  let currentTime = 1000
   const waitCalls = []
   const restoreDom = installDomStubs({
     createUnityInstance: async () => {
@@ -188,7 +493,7 @@ test('recoverable runtime errors expose a recovery window before the next Unity 
       return {
         Module: {},
         Quit: () => {},
-        SendMessage: (...args) => sentMessages.push(args),
+        SendMessage: () => {},
       }
     },
   })
@@ -198,9 +503,7 @@ test('recoverable runtime errors expose a recovery window before the next Unity 
       canvas: {},
       commandSettleMs: 0,
       log: createListStub(),
-      now: () => currentTime,
       progress: { value: 0 },
-      runtimeRecoveryDelayMs: 50,
       status: { textContent: '' },
       wait: (callback, delay) => {
         waitCalls.push({ callback, delay })
@@ -211,25 +514,14 @@ test('recoverable runtime errors expose a recovery window before the next Unity 
     await widget.load()
     assert.equal(createCount, 1)
     assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
-    assert.equal(widget.runtimeStatus().recovering, true)
     assert.equal(widget.runtimeStatus().safe_to_preview, false)
-    assert.equal(widget.runtimeStatus().recovery_remaining_ms, 50)
-
-    const previewPromise = widget.startMaterialRemovalPreview({ points: [] })
-    for (let index = 0; index < 25 && waitCalls.length < 1; index += 1) {
-      await Promise.resolve()
-    }
-
+    assert.equal(widget.runtimeStatus().block_reason, 'runtime_faulted_requires_explicit_recovery')
+    await assert.rejects(
+      () => widget.startMachiningJob({ points: [] }),
+      /reload Unity runtime/i,
+    )
     assert.equal(createCount, 1)
-    assert.equal(waitCalls[0].delay, 50)
-    currentTime = 1050
-    waitCalls[0].callback()
-    assert.equal(await previewPromise, true)
-
-    assert.equal(createCount, 2)
-    assert.equal(sentMessages.length, 1)
-    assert.equal(sentMessages[0][1], 'StartMachiningJob')
-    assert.equal(widget.runtimeStatus().safe_to_preview, true)
+    assert.equal(waitCalls.length, 0)
     widget.dispose()
   } finally {
     restoreDom()
@@ -275,7 +567,8 @@ test('handleRuntimeError treats Unity function signature mismatch as recoverable
     })
 
     assert.equal(widget.handleRuntimeError(new Error('RuntimeError: function signature mismatch')), true)
-    assert.equal(widget.runtimeStatus().recovering, true)
+    assert.equal(widget.runtimeStatus().runtime_unstable, true)
+    assert.equal(widget.runtimeStatus().block_reason, 'runtime_faulted_requires_explicit_recovery')
     assert.match(widget.runtimeStatus().last_runtime_warning, /function signature mismatch/)
     widget.dispose()
   } finally {
@@ -283,7 +576,7 @@ test('handleRuntimeError treats Unity function signature mismatch as recoverable
   }
 })
 
-test('repeated recoverable Unity runtime warnings mark the runtime unstable', async () => {
+test('one recoverable Unity runtime warning quarantines the runtime immediately', async () => {
   const status = { textContent: '' }
   const restoreDom = installDomStubs({
     createUnityInstance: async () => ({
@@ -298,35 +591,27 @@ test('repeated recoverable Unity runtime warnings mark the runtime unstable', as
       canvas: {},
       log: createListStub(),
       progress: { value: 0 },
-      runtimeRecoveryDelayMs: 1800,
       status,
     })
 
     await widget.load()
     assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
-    assert.equal(widget.runtimeStatus().runtime_unstable, false)
-    assert.equal(widget.handleRuntimeError(new Error('RuntimeError: function signature mismatch')), true)
-
     assert.equal(widget.runtimeStatus().runtime_unstable, true)
     assert.equal(widget.runtimeStatus().safe_to_preview, false)
-    assert.equal(widget.runtimeStatus().block_reason, 'repeated_runtime_warning')
-    assert.equal(status.textContent, 'Unity Preview Status: Runtime unstable; reset Unity before next preview')
+    assert.equal(widget.runtimeStatus().block_reason, 'runtime_faulted_requires_explicit_recovery')
+    assert.equal(status.textContent, 'Unity Preview Status: Runtime faulted; reload Unity runtime before next preview')
     widget.dispose()
   } finally {
     restoreDom()
   }
 })
 
-test('runtime recovery exposes concise preview status messages', async () => {
+test('explicit runtime reload exposes concise preview status messages', async () => {
   let createCount = 0
-  let currentTime = 1000
-  let observedReloadingStatus = false
-  const waitCalls = []
   const status = { textContent: '' }
   const restoreDom = installDomStubs({
     createUnityInstance: async () => {
       createCount += 1
-      observedReloadingStatus = observedReloadingStatus || status.textContent === 'Unity Preview Status: Reloading Unity runtime'
       return {
         Module: {},
         Quit: () => {},
@@ -340,35 +625,21 @@ test('runtime recovery exposes concise preview status messages', async () => {
       canvas: {},
       commandSettleMs: 0,
       log: createListStub(),
-      now: () => currentTime,
       progress: { value: 0 },
-      runtimeRecoveryDelayMs: 1800,
       status,
-      wait: (callback, delay) => {
-        waitCalls.push({ callback, delay })
-        return waitCalls.length
-      },
     })
 
     await widget.load()
     assert.equal(createCount, 1)
-    assert.equal(status.textContent, 'Unity Preview Status: Ready for next preview')
+    assert.equal(status.textContent, 'Unity Preview Status: Preview command available; Unity idle unconfirmed')
 
     assert.equal(widget.handleRuntimeError(new Error('RuntimeError: table index is out of bounds')), true)
-    assert.equal(status.textContent, 'Unity Preview Status: Recovering Unity runtime: wait 1.8s')
+    assert.equal(status.textContent, 'Unity Preview Status: Runtime faulted; reload Unity runtime before next preview')
 
-    const loadPromise = widget.load()
-    for (let index = 0; index < 25 && waitCalls.length < 1; index += 1) {
-      await Promise.resolve()
-    }
-    assert.equal(waitCalls[0].delay, 1800)
-    currentTime = 2800
-    waitCalls[0].callback()
-    await loadPromise
+    await widget.reloadRuntime()
 
     assert.equal(createCount, 2)
-    assert.equal(observedReloadingStatus, true)
-    assert.equal(status.textContent, 'Unity Preview Status: Ready for next preview')
+    assert.equal(status.textContent, 'Unity Preview Status: Preview command available; Unity idle unconfirmed')
     widget.dispose()
   } finally {
     restoreDom()
@@ -400,7 +671,7 @@ test('Unity commands wait for a short settle window after SendMessage', async ()
     })
 
     let resolved = false
-    const previewPromise = widget.startMaterialRemovalPreview({ points: [] }).then((result) => {
+    const previewPromise = widget.startMachiningJob({ points: [] }).then((result) => {
       resolved = true
       return result
     })
@@ -494,14 +765,14 @@ test('Unity commands are serialized so a later command waits for the previous se
     })
 
     await widget.load()
-    const first = widget.showWallErrorField({ points: [{ error: 0.01 }] })
-    const second = widget.startMaterialRemovalPreview({ points: [{ error: 0.02 }] })
+    const first = widget.resetScene()
+    const second = widget.startMachiningJob({ points: [{ error: 0.02 }] })
     for (let index = 0; index < 25 && settleCallbacks.length < 1; index += 1) {
       await Promise.resolve()
     }
 
     assert.equal(sentMessages.length, 1)
-    assert.equal(sentMessages[0][1], 'ShowWallErrorField')
+    assert.equal(sentMessages[0][1], 'ResetToInitialScene')
 
     settleCallbacks[0]()
     for (let index = 0; index < 25 && sentMessages.length < 2; index += 1) {
@@ -635,7 +906,6 @@ test('reloadRuntime quits the current Unity instance and clears runtime warnings
       commandSettleMs: 0,
       log: createListStub(),
       progress: { value: 0 },
-      runtimeRecoveryDelayMs: 50,
       status,
     })
 
@@ -650,7 +920,7 @@ test('reloadRuntime quits the current Unity instance and clears runtime warnings
     assert.equal(createCount, 2)
     assert.equal(widget.runtimeStatus().last_runtime_warning, null)
     assert.equal(widget.runtimeStatus().safe_to_preview, true)
-    assert.equal(status.textContent, 'Unity Preview Status: Ready for next preview')
+    assert.equal(status.textContent, 'Unity Preview Status: Preview command available; Unity idle unconfirmed')
     widget.dispose()
   } finally {
     restoreDom()

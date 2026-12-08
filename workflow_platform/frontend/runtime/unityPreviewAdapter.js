@@ -1,4 +1,31 @@
+import { applyPreviewOperationContext } from './unityPreviewOperationProtocol.js'
+
 export const UNITY_PREVIEW_SCHEMA_VERSION = 'unity-machining-job-v1'
+
+export function appendPreviewOperationToMachiningJobPayload(payload, operation) {
+  return applyPreviewOperationContext(cloneValue(payload ?? {}), operation)
+}
+
+export function buildUnitySceneInputPayload(input = {}) {
+  const geometryArtifact = input.geometryArtifact ?? input.geometry_artifact ?? null
+  const scenePayload = input.scenePayload ?? input.scene_payload ?? null
+  const triDexelImageBase64 = geometryArtifact?.data_base64 ?? geometryArtifact?.triDexelImageBase64 ?? null
+  const payload = {
+    geometry_artifact_id: geometryArtifact?.artifact_id ?? input.geometryArtifactId ?? input.geometry_artifact_id ?? null,
+    input: {
+      mode: triDexelImageBase64 ? 'tridexel' : 'parametric',
+      scene: triDexelImageBase64 ? null : cloneValue(scenePayload),
+      triDexelImageBase64,
+    },
+    node_result_version_id: input.nodeResultVersionId ?? input.node_result_version_id ?? null,
+    source: 'workflow_platform',
+    type: 'unity_scene_input',
+  }
+  return applyPreviewOperationContext(
+    payload,
+    input.previewOperation ?? input.preview_operation ?? input.operation ?? null,
+  )
+}
 
 export function buildUnityMachiningJobPayload(input = {}) {
   const request = input.request ?? {}
@@ -11,7 +38,7 @@ export function buildUnityMachiningJobPayload(input = {}) {
   )
   const radialDepth = numberValue(process.radial_depth, 0)
 
-  return removeUndefined({
+  const payload = removeUndefined({
     node_result_version_id: input.nodeResultVersionId ?? input.node_result_version_id ?? null,
     payload_schema_version: UNITY_PREVIEW_SCHEMA_VERSION,
     preview_level: input.previewLevel ?? input.preview_level ?? 'operation',
@@ -47,39 +74,10 @@ export function buildUnityMachiningJobPayload(input = {}) {
         }
       }),
   })
-}
-
-export function buildUnityWallErrorFieldPayload(input = {}) {
-  const points = (input.points ?? [])
-    .filter((point) => Number.isFinite(Number(point.error)))
-    .map((point) => ({
-      error: numberValue(point.error, 0),
-      id: String(point.id ?? ''),
-      stiffness: numberValue(point.stiffness, 0),
-      x: numberValue(point.x, 0),
-      y: numberValue(point.y, 0),
-      z: numberValue(point.z, 0),
-    }))
-  const errors = points.map((point) => point.error)
-  const absErrors = errors.map((error) => Math.abs(error))
-
-  return removeUndefined({
-    clear_existing: input.clearExisting ?? input.clear_existing ?? undefined,
-    node_result_version_id: input.nodeResultVersionId ?? input.node_result_version_id ?? null,
-    points,
-    replace_existing: input.replaceExisting ?? input.replace_existing ?? true,
-    source: 'workflow_platform',
-    source_node_id: input.sourceNodeId ?? input.source_node_id ?? null,
-    summary: {
-      average_error: errors.length ? average(errors) : null,
-      max_abs_error: absErrors.length ? Math.max(...absErrors) : null,
-      max_error: errors.length ? Math.max(...errors) : null,
-      min_error: errors.length ? Math.min(...errors) : null,
-      point_count: points.length,
-    },
-    type: 'wall_error_field',
-    visualization_session_id: input.visualizationSessionId ?? input.visualization_session_id ?? null,
-  })
+  return applyPreviewOperationContext(
+    payload,
+    input.previewOperation ?? input.preview_operation ?? null,
+  )
 }
 
 export function defaultUnityToolpath(process = {}) {
@@ -105,10 +103,6 @@ export function defaultUnityToolpath(process = {}) {
       { mode: 'rapid', spindleRpm, speedMmPerSec: 50, to: { x: 0, y: 50, z: -8 } },
     ],
   }
-}
-
-function average(values) {
-  return values.reduce((sum, value) => sum + value, 0) / values.length
 }
 
 function numberValue(value, fallback) {

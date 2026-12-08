@@ -1,0 +1,126 @@
+<style>
+  .direction-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:22px; }
+  .direction-card { border:1px solid #cbd5e1; border-radius:14px; overflow:hidden; background:#fff; cursor:pointer; transition:.16s ease; }
+  .direction-card:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(15,23,42,.12); }
+  .direction-card.selected { outline:3px solid #2563eb; outline-offset:2px; }
+  .direction-copy { padding:14px 15px 16px; }
+  .direction-copy h3 { margin:0 0 6px; font-size:16px; }
+  .direction-copy p { margin:0; color:#64748b; font-size:13px; line-height:1.5; }
+  .screen { height:330px; display:grid; grid-template-rows:34px 1fr 58px; font:10px/1.2 Inter,system-ui,sans-serif; }
+  .screen-top { display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-weight:700; }
+  .screen-main { display:grid; grid-template-columns:54px 1fr 108px; min-height:0; }
+  .rail { padding:8px 6px; display:grid; align-content:start; gap:6px; }
+  .rail-item { height:28px; border-radius:5px; padding:6px; }
+  .center { display:grid; grid-template-rows:28px 1fr; min-width:0; }
+  .stagebar { display:flex; gap:5px; align-items:center; padding:4px 7px; }
+  .stage { flex:1; height:18px; border-radius:4px; display:grid; place-items:center; font-size:8px; }
+  .canvas { position:relative; overflow:hidden; }
+  .grid-bg { position:absolute; inset:0; opacity:.55; background-size:18px 18px; }
+  .nodebox { position:absolute; width:62px; height:34px; border-radius:5px; padding:6px; box-shadow:0 4px 10px rgba(0,0,0,.16); }
+  .n1 { left:12px; top:54px; } .n2 { left:94px; top:54px; } .n3 { left:176px; top:54px; }
+  .n4 { left:94px; top:122px; } .n5 { left:176px; top:122px; }
+  .flow { position:absolute; height:2px; width:22px; top:70px; }
+  .f1 { left:74px; } .f2 { left:156px; }
+  .right { padding:7px; display:grid; grid-template-rows:auto 1fr auto; gap:6px; }
+  .hud { border-radius:5px; padding:6px; display:grid; gap:3px; }
+  .scene { border-radius:6px; position:relative; overflow:hidden; }
+  .scene:before { content:"UNITY · VM3"; position:absolute; left:6px; top:6px; font-size:8px; font-weight:800; }
+  .part { position:absolute; width:68px; height:30px; left:18px; top:58px; transform:skewY(-12deg); border-radius:4px; }
+  .tool { position:absolute; width:8px; height:54px; left:49px; top:20px; border-radius:4px; }
+  .legend { height:7px; border-radius:4px; margin:0 6px 8px; }
+  .screen-bottom { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; padding:7px; }
+  .diag { border-radius:5px; padding:6px; }
+  .diag b { display:block; margin-bottom:3px; }
+
+  .dark .screen { background:#0b1118; color:#d9e4ef; }
+  .dark .screen-top,.dark .screen-bottom,.dark .rail,.dark .right { background:#101923; }
+  .dark .rail-item,.dark .hud,.dark .diag { background:#172331; border:1px solid #26384a; }
+  .dark .stage { background:#182737; color:#93a9bf; }
+  .dark .stage.hot { background:#0f625f; color:#e1fffb; }
+  .dark .canvas { background:#0d151e; }
+  .dark .grid-bg { background-image:linear-gradient(#1e2c3b 1px,transparent 1px),linear-gradient(90deg,#1e2c3b 1px,transparent 1px); }
+  .dark .nodebox { background:#172534; border-left:3px solid #21b5aa; }
+  .dark .flow { background:#21b5aa; }
+  .dark .scene { background:radial-gradient(circle at 45% 35%,#22384b,#081018 72%); border:1px solid #31465a; }
+  .dark .part { background:linear-gradient(135deg,#5b7081,#263846); box-shadow:inset 0 0 0 1px #7f96a8; }
+  .dark .tool { background:linear-gradient(90deg,#8899a7,#e2e9ee,#687b89); }
+  .dark .legend { background:linear-gradient(90deg,#2563eb,#22d3ee,#facc15,#ef4444); }
+
+  .hybrid .screen { background:#e9eef3; color:#17212b; }
+  .hybrid .screen-top { background:#17222d; color:#e9f1f8; }
+  .hybrid .rail,.hybrid .screen-bottom { background:#f8fafc; }
+  .hybrid .right { background:#18232e; color:#e7eef5; }
+  .hybrid .rail-item,.hybrid .diag { background:#fff; border:1px solid #d6dee6; }
+  .hybrid .hud { background:#22313e; border:1px solid #344a5c; }
+  .hybrid .stage { background:#dce5ec; color:#526678; }
+  .hybrid .stage.hot { background:#0b766e; color:#fff; }
+  .hybrid .canvas { background:#f3f6f8; }
+  .hybrid .grid-bg { background-image:linear-gradient(#d5dde5 1px,transparent 1px),linear-gradient(90deg,#d5dde5 1px,transparent 1px); }
+  .hybrid .nodebox { background:#fff; border:1px solid #cbd5df; border-left:4px solid #087f78; }
+  .hybrid .flow { background:#087f78; }
+  .hybrid .scene { background:radial-gradient(circle at 45% 35%,#2b4658,#0a1219 72%); border:1px solid #3c5365; }
+  .hybrid .part { background:linear-gradient(135deg,#718797,#334653); box-shadow:inset 0 0 0 1px #9db0bd; }
+  .hybrid .tool { background:linear-gradient(90deg,#8598a7,#edf3f6,#637886); }
+  .hybrid .legend { background:linear-gradient(90deg,#2459d3,#19b8d1,#f4c63d,#dc3e45); }
+
+  .light .screen { background:#f4f7f9; color:#1b2732; }
+  .light .screen-top,.light .rail,.light .right,.light .screen-bottom { background:#fff; }
+  .light .rail-item,.light .hud,.light .diag { background:#f7f9fb; border:1px solid #d5dee6; }
+  .light .stage { background:#e8eef3; color:#5f7180; }
+  .light .stage.hot { background:#1d5f91; color:#fff; }
+  .light .canvas { background:#f8fafb; }
+  .light .grid-bg { background-image:linear-gradient(#dce4eb 1px,transparent 1px),linear-gradient(90deg,#dce4eb 1px,transparent 1px); }
+  .light .nodebox { background:#fff; border:1px solid #cbd5df; border-left:4px solid #1d5f91; }
+  .light .flow { background:#1d5f91; }
+  .light .scene { background:radial-gradient(circle at 45% 35%,#dfe9ef,#aebdc7 74%); border:1px solid #bccbd5; }
+  .light .part { background:linear-gradient(135deg,#879ba8,#cbd7de); box-shadow:inset 0 0 0 1px #687d8b; }
+  .light .tool { background:linear-gradient(90deg,#6f8290,#f6f9fa,#6d7f8b); }
+  .light .legend { background:linear-gradient(90deg,#2f6bd4,#26bfd4,#f0be37,#dc4148); }
+  @media (max-width:1000px){ .direction-grid{grid-template-columns:1fr;} }
+</style>
+
+<h2>选择 Orchestron 的工业视觉基调</h2>
+<p class="subtitle">三种方案使用相同的信息架构。重点比较：长时间操作舒适度、Workflow 可读性、Unity 三维场景聚焦和诊断状态辨识度。</p>
+
+<div class="direction-grid">
+  <div class="direction-card dark" data-choice="dark-control-room" onclick="toggleSelect(this)">
+    <div class="screen">
+      <div class="screen-top"><span>ORCHESTRON · DIGITAL MACHINING</span><span>RUN 041 · CONNECTED</span></div>
+      <div class="screen-main">
+        <div class="rail"><div class="rail-item">NODES</div><div class="rail-item">JOBS</div><div class="rail-item">DATA</div></div>
+        <div class="center"><div class="stagebar"><div class="stage">DEFINE</div><div class="stage hot">SIMULATE</div><div class="stage">VERIFY</div></div><div class="canvas"><div class="grid-bg"></div><div class="nodebox n1">INPUT<br>SCAN</div><div class="nodebox n2">VM2<br>FRESH</div><div class="nodebox n3">WTC<br>READY</div><div class="nodebox n4">VM3<br>BLOCKED</div><div class="nodebox n5">OUTPUT<br>ARTIFACT</div><div class="flow f1"></div><div class="flow f2"></div></div></div>
+        <div class="right"><div class="hud">VM3 · SESSION 19<br>SCENE PREPARED<br>INPUT GEO-182</div><div class="scene"><div class="part"></div><div class="tool"></div></div><div class="legend"></div></div>
+      </div>
+      <div class="screen-bottom"><div class="diag"><b>RUNTIME</b>WAITING FOR IDLE</div><div class="diag"><b>DIAGNOSTIC</b>1 BLOCKING ISSUE</div><div class="diag"><b>ARTIFACT</b>CAPTURE PENDING</div></div>
+    </div>
+    <div class="direction-copy"><h3>A · 深色控制室</h3><p>全暗工业控制台，Unity 与诊断高度统一。沉浸感强，但 Workflow 长文本和大量参数的日间可读性成本较高。</p></div>
+  </div>
+
+  <div class="direction-card hybrid" data-choice="hybrid-engineering-console" onclick="toggleSelect(this)">
+    <div class="screen">
+      <div class="screen-top"><span>ORCHESTRON · INDUSTRIAL WORKBENCH</span><span>VM3 · ACTION REQUIRED</span></div>
+      <div class="screen-main">
+        <div class="rail"><div class="rail-item">NODES</div><div class="rail-item">RUNS</div><div class="rail-item">ASSETS</div></div>
+        <div class="center"><div class="stagebar"><div class="stage">PLAN</div><div class="stage hot">MACHINING</div><div class="stage">QUALITY</div></div><div class="canvas"><div class="grid-bg"></div><div class="nodebox n1">INPUT<br>SCAN</div><div class="nodebox n2">VM2<br>FRESH</div><div class="nodebox n3">WTC<br>READY</div><div class="nodebox n4">VM3<br>BLOCKED</div><div class="nodebox n5">OUTPUT<br>ARTIFACT</div><div class="flow f1"></div><div class="flow f2"></div></div></div>
+        <div class="right"><div class="hud">VM3 · OPERATION 03<br>PREPARE → CLOUD → CUT<br>RUNTIME NOT IDLE</div><div class="scene"><div class="part"></div><div class="tool"></div></div><div class="legend"></div></div>
+      </div>
+      <div class="screen-bottom"><div class="diag"><b>COMMAND</b>COMPLETED EVENT RECEIVED</div><div class="diag"><b>SAFETY</b>NEXT PREVIEW BLOCKED</div><div class="diag"><b>LINEAGE</b>VM2 → GEO-182 → VM3</div></div>
+    </div>
+    <div class="direction-copy"><h3>B · 混合工程控制台（推荐）</h3><p>浅色 Workflow 与数据区保证密集信息可读性，深色 Unity 工作区强化三维焦点；状态色只表达运行事实与风险。</p></div>
+  </div>
+
+  <div class="direction-card light" data-choice="bright-metrology-lab" onclick="toggleSelect(this)">
+    <div class="screen">
+      <div class="screen-top"><span>ORCHESTRON · PROCESS ENGINEERING</span><span>WORKFLOW 041</span></div>
+      <div class="screen-main">
+        <div class="rail"><div class="rail-item">NODES</div><div class="rail-item">RUNS</div><div class="rail-item">DATA</div></div>
+        <div class="center"><div class="stagebar"><div class="stage">PLAN</div><div class="stage hot">PREVIEW</div><div class="stage">REPORT</div></div><div class="canvas"><div class="grid-bg"></div><div class="nodebox n1">INPUT<br>SCAN</div><div class="nodebox n2">VM2<br>FRESH</div><div class="nodebox n3">WTC<br>READY</div><div class="nodebox n4">VM3<br>BLOCKED</div><div class="nodebox n5">OUTPUT<br>ARTIFACT</div><div class="flow f1"></div><div class="flow f2"></div></div></div>
+        <div class="right"><div class="hud">VM3 · SESSION 19<br>DESIGN t = 2.0 mm<br>CURRENT t = 3.0 mm</div><div class="scene"><div class="part"></div><div class="tool"></div></div><div class="legend"></div></div>
+      </div>
+      <div class="screen-bottom"><div class="diag"><b>STATUS</b>SETTLING</div><div class="diag"><b>EVENTS</b>36 · 1 WARNING</div><div class="diag"><b>RESULT</b>UNCONFIRMED</div></div>
+    </div>
+    <div class="direction-copy"><h3>C · 明亮计量实验室</h3><p>延续当前浅色体系，学习成本最低，适合报告与参数录入；Unity 的场景聚焦和工业控制感相对较弱。</p></div>
+  </div>
+</div>
+
+<p style="margin-top:18px;color:#64748b;font-size:13px">点击一个方案记录偏好；也可以在终端说明希望混合哪些特征。</p>

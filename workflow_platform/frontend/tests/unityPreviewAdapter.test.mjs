@@ -3,9 +3,11 @@ import test from 'node:test'
 
 import {
   UNITY_PREVIEW_SCHEMA_VERSION,
+  appendPreviewOperationToMachiningJobPayload,
   buildUnityMachiningJobPayload,
-  buildUnityWallErrorFieldPayload,
+  buildUnitySceneInputPayload,
 } from '../runtime/unityPreviewAdapter.js'
+import { createPreviewOperation } from '../runtime/unityPreviewOperationProtocol.js'
 
 test('buildUnityMachiningJobPayload creates a StartMachiningJob payload with toolpath and metadata', () => {
   const payload = buildUnityMachiningJobPayload({
@@ -220,50 +222,73 @@ test('buildUnityMachiningJobPayload uses per-point execution radial depth for po
   assert.equal(payload.points[1].x, 39.25)
 })
 
-test('buildUnityWallErrorFieldPayload keeps prediction point coordinates for ShowWallErrorField', () => {
-  const payload = buildUnityWallErrorFieldPayload({
-    nodeResultVersionId: 'result-vm2',
-    points: [
-      { id: 'K1_J1_I1', x: 12, y: 40, z: 60, stiffness: 266.9, error: 0.012 },
-      { id: 'K2_J1_I1', x: 20, y: 42, z: 55, stiffness: 300, error: -0.032 },
-    ],
-    sourceNodeId: 'virtual-machining-2',
-    visualizationSessionId: 'vis-vm2',
+test('buildUnityMachiningJobPayload adds operation identity only for the v2 preview path', () => {
+  const operation = createPreviewOperation({
+    createOperationId: () => 'op-v2',
+    runtimeInstanceId: 'runtime-v2',
+    visualizationSessionId: 'vis-v2',
+  })
+  const legacyPayload = buildUnityMachiningJobPayload({ points: [], request: {} })
+  const v2Payload = buildUnityMachiningJobPayload({
+    points: [],
+    previewOperation: operation,
+    request: {},
   })
 
-  assert.equal(payload.replace_existing, true)
-  assert.equal(payload.type, 'wall_error_field')
-  assert.equal(payload.source_node_id, 'virtual-machining-2')
-  assert.equal(payload.node_result_version_id, 'result-vm2')
-  assert.equal(payload.visualization_session_id, 'vis-vm2')
-  assert.deepEqual(payload.points[0], {
-    error: 0.012,
-    id: 'K1_J1_I1',
-    stiffness: 266.9,
-    x: 12,
-    y: 40,
-    z: 60,
-  })
-  assert.deepEqual(payload.summary, {
-    average_error: -0.01,
-    max_abs_error: 0.032,
-    max_error: 0.012,
-    min_error: -0.032,
-    point_count: 2,
-  })
+  assert.equal(legacyPayload.operation_id, undefined)
+  assert.equal(legacyPayload.runtime_instance_id, undefined)
+  assert.equal(legacyPayload.visualization_session_id, undefined)
+  assert.equal(v2Payload.operation_id, 'op-v2')
+  assert.equal(v2Payload.protocol_version, 'unity-preview-operation.v1')
+  assert.equal(v2Payload.runtime_instance_id, 'runtime-v2')
+  assert.equal(v2Payload.visualization_session_id, 'vis-v2')
 })
 
-test('buildUnityWallErrorFieldPayload can request clearing imported cloud state', () => {
-  const payload = buildUnityWallErrorFieldPayload({
-    clearExisting: true,
-    nodeResultVersionId: 'result-vm2',
-    points: [],
-    sourceNodeId: 'virtual-machining-2',
-    visualizationSessionId: 'vis-vm2',
+test('appendPreviewOperationToMachiningJobPayload preserves an already transformed job payload', () => {
+  const operation = createPreviewOperation({
+    createOperationId: () => 'op-existing-job',
+    runtimeInstanceId: 'runtime-existing-job',
+    visualizationSessionId: 'vis-existing-job',
+  })
+  const job = {
+    points: [{ x: 39, y: 60, z: -12 }],
+    process: { radialDepth: 1 },
+  }
+
+  const payload = appendPreviewOperationToMachiningJobPayload(job, operation)
+
+  assert.deepEqual(payload.points, job.points)
+  assert.notEqual(payload, job)
+  assert.equal(payload.operation_id, 'op-existing-job')
+})
+
+test('buildUnitySceneInputPayload carries either the upstream TriDexel artifact or parametric scene under one operation', () => {
+  const operation = createPreviewOperation({
+    createOperationId: () => 'op-scene',
+    runtimeInstanceId: 'runtime-scene',
+    visualizationSessionId: 'vis-scene',
+  })
+  const artifactPayload = buildUnitySceneInputPayload({
+    geometryArtifact: { artifact_id: 'geo-1', data_base64: 'tri-dexel-data' },
+    nodeResultVersionId: 'result-1',
+    operation,
+  })
+  const parametricPayload = buildUnitySceneInputPayload({
+    nodeResultVersionId: 'result-2',
+    operation,
+    scenePayload: { workpiece: { thickness: 6 } },
   })
 
-  assert.equal(payload.clear_existing, true)
-  assert.equal(payload.replace_existing, true)
-  assert.deepEqual(payload.points, [])
-  assert.equal(payload.summary.point_count, 0)
+  assert.deepEqual(artifactPayload.input, {
+    mode: 'tridexel',
+    scene: null,
+    triDexelImageBase64: 'tri-dexel-data',
+  })
+  assert.equal(artifactPayload.geometry_artifact_id, 'geo-1')
+  assert.equal(artifactPayload.operation_id, 'op-scene')
+  assert.deepEqual(parametricPayload.input, {
+    mode: 'parametric',
+    scene: { workpiece: { thickness: 6 } },
+    triDexelImageBase64: null,
+  })
 })

@@ -1,0 +1,17 @@
+{
+  "change": "d20260713-workflow-industrial-workbench-ux-redesign-v1",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "8d102aeb381b3c2d09b98830ae8b32a02777fef03b639e9599f91ed155d19f9e",
+  "files": [
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/proposal.md", "sha256": "51bae89cb35c28356c2816fa825308e677f87b92bf9b009a603bd1cfb4aafd85" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/design.md", "sha256": "8a08408c6eae7a3f5f8742c60a615af819e0e453748b0e568dfa994f73f5f95e" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/tasks.md", "sha256": "16946ec23361ffee786155ce37bc664267719017cbc9b5659d391137b359fbe9" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/specs/industrial-workbench-shell/spec.md", "sha256": "05be684972a10049a63e6f982fc91f70c77be9529ee9aeca9e1cd92eae241413" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/specs/virtual-machining-operator-console/spec.md", "sha256": "4f7c32eb5d5da948ab49f505b6559da69c373692f664acea7a99e69fb9874856" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/specs/workflow-canvas-node-presentation/spec.md", "sha256": "9fceac5eeb49dc0e64acb0c9be4bf3458586937c3cfcace75e6ead7041fabca7" },
+    { "path": "openspec/changes/d20260713-workflow-industrial-workbench-ux-redesign-v1/specs/workflow-diagnostics-and-vm-result-analysis/spec.md", "sha256": "0a230f6fac68dbc3d740051d28507e9c280d56f3563fe64c2328c36d87ead117" }
+  ]
+}

@@ -1,5 +1,9 @@
 # Unity Preview Runtime Stability Plan
 
+> 2026-07-14 实施更新：本文保留此前问题定位与历史方案，**当前前后端协作的唯一协议基线**为 [`unity-preview-operation-bridge-v2.md`](../../../contracts/virtual-machining/unity-preview-operation-bridge-v2.md)。旧文中 `clear/apply error cloud`、`Ready for next preview`、以及前端以 fixed settle 宣称 Unity 稳定的表述均不再适用。
+>
+> 当前旧 Build 的兼容路径是 `ResetToInitialScene → ImportTriDexelImage / LoadWorkpieceAndTool → StartMachiningJob`；前端只记录“命令已发送、Unity 内部未确认”，不会显示 Unity 已空闲。`triDexelImportSettleMs` 仅是旧 Build 没有 `SceneInputReady` 时的兼容等待，不是稳定性证据。带 manifest 的 operation-v1 Build 则必须走 `PrepareSceneInput → UnitySceneInputReady → StartMachiningJob → UnityMachiningCompleted`。
+
 本文档是 `workflow-tridexel-geometry-dataflow` change 下关于 Unity preview runtime 稳定性的当前设计与调试方案。它覆盖此前较粗略的 preview runtime 方案，用于指导下一轮 build。
 
 本阶段不修改 Unity Build，不修改 wall-error prediction，不修改 tri-dexel / thickness field 的数学定义。目标是让 workflow 前端用更可靠、更可审查的方式驱动 Unity preview，并避免把“前端可以发命令”误判为“Unity 场景已经完全稳定”。
@@ -678,3 +682,18 @@ Inspector Preview Cutting 有 data-action 绑定
 ```
 
 未修改：Unity Build、后端预测、geometry artifact 数据结构、wall-error 计算逻辑。
+
+## 16. 2026-07-14：协议 v2 基线（取代前端 settle 推断）
+
+此前 R1–R4 通过 command queue、warning、settle window 和 UI 状态降低竞态，但不能证明 Unity 已完成场景输入，也不能将迟到 callback 可靠绑定到当前 VM。新基线改为：
+
+```text
+PrepareSceneInput(operation)
+-> UnitySceneInputReady(operation)
+-> StartMachiningJob(operation)
+-> UnityMachiningCompleted(operation)
+```
+
+`UnitySceneInputReady` 是 Unity 在 Reset + Import/Load 内部完成后发出的语义 ACK；前端不检测 Unity 画面，也不以计时器或 `SendMessage` 返回值代替。`UnityMachiningCompleted` 仅在成功加工、TriDexel 导出和临时资源清理完成且 Unity 可以接收下一次 operation 后发送。旧的 `StartMaterialRemovalPreview` 和 `UnityMaterialRemovalPreviewCompleted` 不再属于正常工序。
+
+完整字段、失败语义、误差点坐标待确认项以及发布/cache gate 见 [unity-preview-operation-bridge-v2.md](../../../contracts/virtual-machining/unity-preview-operation-bridge-v2.md)。当前 v1 Build 未实现该协议；前端仅预埋严格 identity helper，不能在旧 Build 上启用等待或探测未知 receiver。

@@ -26,6 +26,50 @@ export function createVisualizationSession(input = {}) {
   }
 }
 
+export function createVisualizationSessionRetry(state, sessionId, options = {}) {
+  const source = (state.visualization_sessions ?? [])
+    .find((session) => session.visualization_session_id === sessionId)
+  if (!source || !requiresFreshPreviewSession(source)) {
+    return {
+      created: false,
+      session: cloneValue(source ?? null),
+      state: cloneValue(state),
+    }
+  }
+  const retry = createVisualizationSession({
+    active: false,
+    created_by: options.created_by ?? options.createdBy ?? 'manual_preview_retry',
+    geometry_artifact_id: source.geometry_artifact_id ?? null,
+    node_display_label: options.node_display_label ?? options.nodeDisplayLabel ?? source.node_display_label,
+    node_result_version_id: source.node_result_version_id ?? null,
+    now: options.now,
+    parameter_base_version_id: source.parameter_base_version_id ?? null,
+    payload_schema_version: source.payload_schema_version ?? VISUALIZATION_SESSION_SCHEMA_VERSION,
+    runtime_warning: null,
+    scene_payload: source.scene_payload ?? null,
+    status: 'ready',
+    unity_payload: source.unity_payload ?? {},
+    unity_payload_ref: source.unity_payload_ref ?? null,
+    virtual_node_id: source.virtual_node_id ?? null,
+    visualization_session_id: options.visualization_session_id
+      ?? options.visualizationSessionId?.(),
+  })
+  return {
+    created: true,
+    session: retry,
+    state: {
+      ...state,
+      active_visualization_session_id: state.active_visualization_session_id === sessionId
+        ? null
+        : state.active_visualization_session_id ?? null,
+      visualization_sessions: [
+        ...(state.visualization_sessions ?? []).map(cloneValue),
+        retry,
+      ],
+    },
+  }
+}
+
 export function addVisualizationSession(state, session) {
   return {
     ...state,
@@ -49,6 +93,25 @@ export function findVisualizationSession(state, sessionId) {
 
 export function activateVisualizationSession(state, sessionId, options = {}) {
   const timestamp = timestampFrom(options.now)
+  const target = (state.visualization_sessions ?? [])
+    .find((session) => session.visualization_session_id === sessionId)
+  if (isTerminalPreviewSession(target)) {
+    return {
+      ...state,
+      active_visualization_session_id: state.active_visualization_session_id === sessionId
+        ? null
+        : state.active_visualization_session_id ?? null,
+      updated_at: timestamp,
+      visualization_sessions: (state.visualization_sessions ?? []).map((session) => {
+        if (session.visualization_session_id !== sessionId) return cloneValue(session)
+        return {
+          ...cloneValue(session),
+          active: false,
+          updated_at: timestamp,
+        }
+      }),
+    }
+  }
   return {
     ...state,
     active_visualization_session_id: sessionId,
@@ -63,6 +126,18 @@ export function activateVisualizationSession(state, sessionId, options = {}) {
       }
     }),
   }
+}
+
+function isTerminalPreviewSession(session) {
+  return isTerminalPreviewStatus(session?.status)
+}
+
+function isTerminalPreviewStatus(status) {
+  return ['cancelled', 'completed', 'deleted', 'failed', 'invalidated', 'timed_out', 'timeout'].includes(status)
+}
+
+function requiresFreshPreviewSession(session) {
+  return isTerminalPreviewSession(session)
 }
 
 export function completeVisualizationSession(state, sessionId, options = {}) {
@@ -90,6 +165,44 @@ export function invalidateVisualizationSession(state, sessionId, options = {}) {
         updated_at: timestamp,
       }
     }),
+  }
+}
+
+export function retireVisualizationSessionsForDeletedNodes(state, nodeIds, options = {}) {
+  const removedNodeIds = new Set((Array.isArray(nodeIds) ? nodeIds : [nodeIds])
+    .filter((nodeId) => typeof nodeId === 'string' && nodeId))
+  if (!removedNodeIds.size) return cloneValue(state)
+
+  const timestamp = timestampFrom(options.now)
+  const activeSessionId = state.active_visualization_session_id ?? null
+  const visualizationSessions = (state.visualization_sessions ?? []).map((session) => {
+    if (!removedNodeIds.has(session.virtual_node_id)) return cloneValue(session)
+    const cloned = cloneValue(session)
+    const completed = String(cloned.status ?? '').toLowerCase() === 'completed'
+    return {
+      ...cloned,
+      active: false,
+      deleted_at: cloned.deleted_at ?? timestamp,
+      status: completed ? cloned.status : 'deleted',
+      updated_at: timestamp,
+    }
+  })
+
+  const activeGeometryArtifactRefs = Object.fromEntries(
+    Object.entries(state.active_geometry_artifact_refs ?? {})
+      .filter(([nodeId]) => !removedNodeIds.has(nodeId)),
+  )
+  const activeSessionWasRemoved = visualizationSessions.some((session) => (
+    session.visualization_session_id === activeSessionId
+      && removedNodeIds.has(session.virtual_node_id)
+  ))
+
+  return {
+    ...state,
+    active_geometry_artifact_refs: activeGeometryArtifactRefs,
+    active_visualization_session_id: activeSessionWasRemoved ? null : activeSessionId,
+    updated_at: timestamp,
+    visualization_sessions: visualizationSessions,
   }
 }
 
@@ -124,13 +237,27 @@ export function summarizeUnityPayload(payload = {}) {
 
 function setVisualizationSessionStatus(state, sessionId, status, options = {}) {
   const timestamp = timestampFrom(options.now)
+  const target = (state.visualization_sessions ?? [])
+    .find((session) => session.visualization_session_id === sessionId)
+  const targetIsTerminal = isTerminalPreviewSession(target)
+  const nextStatusIsTerminal = isTerminalPreviewStatus(status)
   return {
     ...state,
+    active_visualization_session_id: (targetIsTerminal || nextStatusIsTerminal) && state.active_visualization_session_id === sessionId
+      ? null
+      : state.active_visualization_session_id ?? null,
     updated_at: timestamp,
     visualization_sessions: (state.visualization_sessions ?? []).map((session) => {
       if (session.visualization_session_id !== sessionId) return session
+      if (isTerminalPreviewSession(session)) {
+        return {
+          ...cloneValue(session),
+          active: false,
+        }
+      }
       return {
         ...cloneValue(session),
+        active: nextStatusIsTerminal ? false : session.active,
         error: options.error ?? session.error ?? null,
         status,
         updated_at: timestamp,
