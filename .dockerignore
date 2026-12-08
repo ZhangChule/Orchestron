@@ -4,6 +4,13 @@
 .npm-cache/
 
 testcase/
+_ref_unity_dump/
+.superpowers/
+tmp_workbench_*.png
+tmp_workflow_*.png
+test-artifacts/
+**/test-results/
+**/playwright-report/
 
 **/__pycache__/
 **/*.py[cod]

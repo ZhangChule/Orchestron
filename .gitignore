@@ -13,7 +13,7 @@ venv/
 .env.*
 !.env.example
 
-# .npm-cache
+# Local package cache
 .npm-cache/
 
 # Backend runtime/generated files
@@ -21,17 +21,25 @@ backend/records/
 process_apps/*/backend/records/
 
 # Frontend dependencies and build output
-frontend/node_modules/
-frontend/dist/
-frontend/.tmp/
-frontend/*.log
-process_apps/*/frontend/node_modules/
-process_apps/*/frontend/dist/
-process_apps/*/frontend/.tmp/
-process_apps/*/frontend/*.log
+node_modules/
+**/frontend/dist/
+**/frontend/.tmp/
+**/frontend/.vite/
 
 # Local test cases and generated experiment data
-testcase/
+/testcase/
+/_ref_unity_dump/
+
+# Test screenshots and temporary test output
+/tmp_workbench_*.png
+/tmp_workflow_*.png
+/test-artifacts/
+**/test-results/
+**/playwright-report/
+
+# Local agent sessions and machine-specific proxy settings
+/.superpowers/
+/.vscode/settings.json
 
 # OS/editor noise
 .DS_Store
